@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "metagraph-agent-sdk"
+version = "0.1.0"
+description = "Python SDK and agent memory for the Metagraph Central Storage API"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[tool.setuptools.packages.find]
+include = ["metagraph_sdk*"]
+
+[tool.setuptools.package-data]
+metagraph_sdk = ["py.typed"]
