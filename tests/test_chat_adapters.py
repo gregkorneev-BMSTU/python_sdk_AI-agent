@@ -86,6 +86,17 @@ class OllamaAdapterTests(unittest.TestCase):
         self.assertEqual(model.complete(_MESSAGES), "legacy text")
         self.assertEqual(self.request_payload()["options"], {"num_predict": 256})
 
+    def test_sends_reproducibility_options_and_optional_response_schema(self):
+        response_format = {"type": "object", "required": ["facts"]}
+        self.server.replies.put(Reply(200, b'{"message":{"content":"{\\"facts\\":{}}"}}'))
+        model = OllamaModel(
+            "fixture", self.server.url, seed=3, num_ctx=8192, response_format=response_format,
+        )
+        self.assertEqual(model.complete(_MESSAGES), '{"facts":{}}')
+        sent = self.request_payload()
+        self.assertEqual(sent["options"], {"num_predict": 256, "seed": 3, "num_ctx": 8192})
+        self.assertEqual(sent["format"], response_format)
+
     def test_optional_metadata_does_not_invent_invalid_counts(self):
         model = OllamaModel("fixture", self.server.url)
         self.server.replies.put(Reply(200, b'{"message":{"content":"reply"},"eval_count":true,"total_duration":-1}'))

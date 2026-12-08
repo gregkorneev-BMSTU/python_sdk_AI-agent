@@ -15,3 +15,4 @@ include = ["metagraph_sdk*"]
 
 [tool.setuptools.package-data]
 metagraph_sdk = ["py.typed"]
+"metagraph_sdk.benchmark" = ["data/*.json"]

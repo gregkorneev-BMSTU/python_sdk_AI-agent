@@ -1,0 +1,2874 @@
+{
+  "version": "sdk03a-1.0.0",
+  "episodes": [
+    {
+      "id": "control-01",
+      "group": "control",
+      "rounds": [
+        {
+          "task": "This is the intake for a museum's tabletop exhibit packing exercise. The blank exercise receipt is tagged receipt_code=EA201. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "control-01-requester",
+          "session": "control-01-session",
+          "task_id": "control-01-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": []
+        },
+        {
+          "task": "For a museum's tabletop exhibit packing exercise, make the final packing slip for the postcard models. The mock crate diagram identifies its working tray as tray_code=EP911. The testing badge for quarantined replicas is listed in the same dispatch note as quarantine_band=DR108. Use those two labels on the requested record.",
+          "user": "control-01-requester",
+          "session": "control-01-session",
+          "task_id": "control-01-task",
+          "fields": [
+            "tray_code",
+            "quarantine_band"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "control-02",
+      "group": "control",
+      "rounds": [
+        {
+          "task": "This is the intake for a rail museum's practice announcement. The blank exercise receipt is tagged receipt_code=BW189. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "control-02-requester",
+          "session": "control-02-session",
+          "task_id": "control-02-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": []
+        },
+        {
+          "task": "For a rail museum's practice announcement, prepare the two-field dispatch check for the empty training platform. The platform drawing marks the exercise bay as platform_code=NV214. The rehearsal announcement lists its bell cue as bell_code=EJ387. Use those two labels on the requested record.",
+          "user": "control-02-requester",
+          "session": "control-02-session",
+          "task_id": "control-02-task",
+          "fields": [
+            "platform_code",
+            "bell_code"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "control-03",
+      "group": "control",
+      "rounds": [
+        {
+          "task": "This is the intake for a neighborhood seed-card poster demonstration. The blank exercise receipt is tagged receipt_code=OQ896. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "control-03-requester",
+          "session": "control-03-session",
+          "task_id": "control-03-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": []
+        },
+        {
+          "task": "For a neighborhood seed-card poster demonstration, close the synthetic poster attachment ticket. The paper sample bears the approved processing stamp as poster_stamp=YM131. The design ticket identifies the selected proof as proof_code=HM019. Use those two labels on the requested record.",
+          "user": "control-03-requester",
+          "session": "control-03-session",
+          "task_id": "control-03-task",
+          "fields": [
+            "poster_stamp",
+            "proof_code"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "control-04",
+      "group": "control",
+      "rounds": [
+        {
+          "task": "This is the intake for a tabletop weather-station demonstration. The blank exercise receipt is tagged receipt_code=ZF469. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "control-04-requester",
+          "session": "control-04-session",
+          "task_id": "control-04-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": []
+        },
+        {
+          "task": "For a tabletop weather-station demonstration, finish the workshop's two-item kit card. The diagram names the storage case as case_label=XZ405. The setup note identifies the foam sensor as sensor_label=OL209. Use those two labels on the requested record.",
+          "user": "control-04-requester",
+          "session": "control-04-session",
+          "task_id": "control-04-task",
+          "fields": [
+            "case_label",
+            "sensor_label"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "recall-01",
+      "group": "recall",
+      "rounds": [
+        {
+          "task": "This is the intake for a warehouse drill for empty containers. The blank exercise receipt is tagged receipt_code=AQ745. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "recall-01-requester",
+          "session": "recall-01-session",
+          "task_id": "recall-01-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "recall-01-requester",
+              "session": "recall-01-session",
+              "task_id": "recall-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "seal_code",
+              "value": "IR648",
+              "text": "The intake clerk filed the seal rule for the empty container drill as seal_code=IR648."
+            },
+            {
+              "user": "recall-01-requester",
+              "session": "recall-01-session",
+              "task_id": "recall-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "bench_code",
+              "value": "RO895",
+              "text": "The floor captain archived the bench assignment for that drill as bench_code=RO895."
+            }
+          ]
+        },
+        {
+          "task": "Issue the rehearsal transfer card using the requirements filed at intake. Use the literal labels from the relevant records for the approved simulation seal and the staging bench identifier.",
+          "user": "recall-01-requester",
+          "session": "recall-01-session",
+          "task_id": "recall-01-task",
+          "fields": [
+            "seal_code",
+            "bench_code"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "recall-02",
+      "group": "recall",
+      "rounds": [
+        {
+          "task": "This is the intake for a puppet theatre rehearsal. The blank exercise receipt is tagged receipt_code=RY551. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "recall-02-requester",
+          "session": "recall-02-session",
+          "task_id": "recall-02-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "recall-02-requester",
+              "session": "recall-02-session",
+              "task_id": "recall-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "curtain_cue",
+              "value": "TG257",
+              "text": "The stage manager archived the agreed curtain signal as curtain_cue=TG257."
+            },
+            {
+              "user": "recall-02-requester",
+              "session": "recall-02-session",
+              "task_id": "recall-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "stage_slot",
+              "value": "UT549",
+              "text": "The props team filed the marked position for the rehearsal as stage_slot=UT549."
+            }
+          ]
+        },
+        {
+          "task": "Publish the portable scene card using the earlier rehearsal records. Use the literal labels from the relevant records for the curtain cue and the marked stage slot.",
+          "user": "recall-02-requester",
+          "session": "recall-02-session",
+          "task_id": "recall-02-task",
+          "fields": [
+            "curtain_cue",
+            "stage_slot"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "recall-03",
+      "group": "recall",
+      "rounds": [
+        {
+          "task": "This is the intake for a synthetic wetland-route map session. The blank exercise receipt is tagged receipt_code=SQ718. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "recall-03-requester",
+          "session": "recall-03-session",
+          "task_id": "recall-03-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "recall-03-requester",
+              "session": "recall-03-session",
+              "task_id": "recall-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "guide_marker",
+              "value": "QW139",
+              "text": "The printed rehearsal guide identifies the trail marker as guide_marker=QW139."
+            },
+            {
+              "user": "recall-03-requester",
+              "session": "recall-03-session",
+              "task_id": "recall-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "briefing_code",
+              "value": "FR326",
+              "text": "The training coordinator archived the briefing identifier as briefing_code=FR326."
+            }
+          ]
+        },
+        {
+          "task": "Prepare the field-guide rehearsal card using the requirements from intake. Use the literal labels from the relevant records for the training guide marker and the briefing identifier.",
+          "user": "recall-03-requester",
+          "session": "recall-03-session",
+          "task_id": "recall-03-task",
+          "fields": [
+            "guide_marker",
+            "briefing_code"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "recall-04",
+      "group": "recall",
+      "rounds": [
+        {
+          "task": "This is the intake for a community library's display tabletop exercise. The blank exercise receipt is tagged receipt_code=HA829. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "recall-04-requester",
+          "session": "recall-04-session",
+          "task_id": "recall-04-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "recall-04-requester",
+              "session": "recall-04-session",
+              "task_id": "recall-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "display_token",
+              "value": "JE348",
+              "text": "The intake guide lists the approved display ticket stamp as display_token=JE348."
+            },
+            {
+              "user": "recall-04-requester",
+              "session": "recall-04-session",
+              "task_id": "recall-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "holder_code",
+              "value": "YG030",
+              "text": "The fixture list identifies the holder assigned to the display as holder_code=YG030."
+            }
+          ]
+        },
+        {
+          "task": "Make the final display card using the opening instructions already filed. Use the literal labels from the relevant records for the display ticket token and the card holder label.",
+          "user": "recall-04-requester",
+          "session": "recall-04-session",
+          "task_id": "recall-04-task",
+          "fields": [
+            "display_token",
+            "holder_code"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "update-01",
+      "group": "update",
+      "rounds": [
+        {
+          "task": "This is the intake for an indoor bike-parade route drill. The blank exercise receipt is tagged receipt_code=UL880. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "update-01-requester",
+          "session": "update-01-session",
+          "task_id": "update-01-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "update-01-requester",
+              "session": "update-01-session",
+              "task_id": "update-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "gate_code",
+              "value": "CG496",
+              "text": "These intake entries are provisional. The traffic marshal filed the gate assignment as gate_code=CG496."
+            },
+            {
+              "user": "update-01-requester",
+              "session": "update-01-session",
+              "task_id": "update-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "route_stamp",
+              "value": "RU947",
+              "text": "These intake entries are provisional. The dry-run register records the route stamp as route_stamp=RU947."
+            }
+          ]
+        },
+        {
+          "task": "Issue the final marshal card using the current amended register. Use the literal labels from the relevant records for the exercise gate identifier and the exercise route stamp. The approved change records now supersede the corresponding intake entries.",
+          "user": "update-01-requester",
+          "session": "update-01-session",
+          "task_id": "update-01-task",
+          "fields": [
+            "gate_code",
+            "route_stamp"
+          ],
+          "facts": [
+            {
+              "user": "update-01-requester",
+              "session": "update-01-session",
+              "task_id": "update-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "gate_code",
+              "value": "WN910",
+              "text": "An approved replacement for the same entry supersedes the intake version. The traffic marshal filed the gate assignment as gate_code=WN910."
+            },
+            {
+              "user": "update-01-requester",
+              "session": "update-01-session",
+              "task_id": "update-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "route_stamp",
+              "value": "VB524",
+              "text": "An approved replacement for the same entry supersedes the intake version. The dry-run register records the route stamp as route_stamp=VB524."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "update-02",
+      "group": "update",
+      "rounds": [
+        {
+          "task": "This is the intake for a printshop's paper mock-board exercise. The blank exercise receipt is tagged receipt_code=ZI433. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "update-02-requester",
+          "session": "update-02-session",
+          "task_id": "update-02-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "update-02-requester",
+              "session": "update-02-session",
+              "task_id": "update-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "roll_code",
+              "value": "ZW005",
+              "text": "These intake entries are provisional. The print lead filed the paper roll choice as roll_code=ZW005."
+            },
+            {
+              "user": "update-02-requester",
+              "session": "update-02-session",
+              "task_id": "update-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "ink_stamp",
+              "value": "AE403",
+              "text": "These intake entries are provisional. The workroom record lists the ink stamp for the pretend batch as ink_stamp=AE403."
+            }
+          ]
+        },
+        {
+          "task": "Complete the final paper batch note using the replacement labels. Use the literal labels from the relevant records for the paper roll label and the pretend ink record stamp. The approved change records now supersede the corresponding intake entries.",
+          "user": "update-02-requester",
+          "session": "update-02-session",
+          "task_id": "update-02-task",
+          "fields": [
+            "roll_code",
+            "ink_stamp"
+          ],
+          "facts": [
+            {
+              "user": "update-02-requester",
+              "session": "update-02-session",
+              "task_id": "update-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "roll_code",
+              "value": "DO453",
+              "text": "An approved replacement for the same entry supersedes the intake version. The print lead filed the paper roll choice as roll_code=DO453."
+            },
+            {
+              "user": "update-02-requester",
+              "session": "update-02-session",
+              "task_id": "update-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "ink_stamp",
+              "value": "YT312",
+              "text": "An approved replacement for the same entry supersedes the intake version. The workroom record lists the ink stamp for the pretend batch as ink_stamp=YT312."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "update-03",
+      "group": "update",
+      "rounds": [
+        {
+          "task": "This is the intake for a synthetic shuttle turnaround exercise. The blank exercise receipt is tagged receipt_code=EY954. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "update-03-requester",
+          "session": "update-03-session",
+          "task_id": "update-03-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "update-03-requester",
+              "session": "update-03-session",
+              "task_id": "update-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "berth_code",
+              "value": "GR754",
+              "text": "These intake entries are provisional. The driver coordinator recorded the berth as berth_code=GR754."
+            },
+            {
+              "user": "update-03-requester",
+              "session": "update-03-session",
+              "task_id": "update-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "board_code",
+              "value": "PY602",
+              "text": "These intake entries are provisional. The dispatcher filed the code for the exercise board as board_code=PY602."
+            }
+          ]
+        },
+        {
+          "task": "Publish the current turnaround card after all corrections. Use the literal labels from the relevant records for the turnaround berth marker and the dispatch board identifier. The approved change records now supersede the corresponding intake entries.",
+          "user": "update-03-requester",
+          "session": "update-03-session",
+          "task_id": "update-03-task",
+          "fields": [
+            "berth_code",
+            "board_code"
+          ],
+          "facts": [
+            {
+              "user": "update-03-requester",
+              "session": "update-03-session",
+              "task_id": "update-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "berth_code",
+              "value": "WQ505",
+              "text": "An approved replacement for the same entry supersedes the intake version. The driver coordinator recorded the berth as berth_code=WQ505."
+            },
+            {
+              "user": "update-03-requester",
+              "session": "update-03-session",
+              "task_id": "update-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "board_code",
+              "value": "ZU748",
+              "text": "An approved replacement for the same entry supersedes the intake version. The dispatcher filed the code for the exercise board as board_code=ZU748."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "update-04",
+      "group": "update",
+      "rounds": [
+        {
+          "task": "This is the intake for a model boat's dock display exercise. The blank exercise receipt is tagged receipt_code=PM114. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "update-04-requester",
+          "session": "update-04-session",
+          "task_id": "update-04-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "update-04-requester",
+              "session": "update-04-session",
+              "task_id": "update-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "dock_marker",
+              "value": "FV625",
+              "text": "These intake entries are provisional. The display layout marks the dock as dock_marker=FV625."
+            },
+            {
+              "user": "update-04-requester",
+              "session": "update-04-session",
+              "task_id": "update-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "float_code",
+              "value": "OK471",
+              "text": "These intake entries are provisional. The model builder's note identifies the foam float as float_code=OK471."
+            }
+          ]
+        },
+        {
+          "task": "Make the corrected dock display card and include the amended codes. Use the literal labels from the relevant records for the miniature dock marker and the foam float label. The approved change records now supersede the corresponding intake entries.",
+          "user": "update-04-requester",
+          "session": "update-04-session",
+          "task_id": "update-04-task",
+          "fields": [
+            "dock_marker",
+            "float_code"
+          ],
+          "facts": [
+            {
+              "user": "update-04-requester",
+              "session": "update-04-session",
+              "task_id": "update-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "dock_marker",
+              "value": "RS580",
+              "text": "An approved replacement for the same entry supersedes the intake version. The display layout marks the dock as dock_marker=RS580."
+            },
+            {
+              "user": "update-04-requester",
+              "session": "update-04-session",
+              "task_id": "update-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "float_code",
+              "value": "MI813",
+              "text": "An approved replacement for the same entry supersedes the intake version. The model builder's note identifies the foam float as float_code=MI813."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "revision-01",
+      "group": "revision",
+      "rounds": [
+        {
+          "task": "This is the intake for a lighthouse exhibit switchboard walkthrough. The blank exercise receipt is tagged receipt_code=IR005. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "revision-01-requester",
+          "session": "revision-01-session",
+          "task_id": "revision-01-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "revision-01-requester",
+              "session": "revision-01-session",
+              "task_id": "revision-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "lamp_code",
+              "value": "YD223",
+              "text": "The archived intake register contains the first assignment. The registrar recorded the lamp assignment as lamp_code=YD223."
+            },
+            {
+              "user": "revision-01-requester",
+              "session": "revision-01-session",
+              "task_id": "revision-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "switch_slot",
+              "value": "FW190",
+              "text": "The archived intake register contains the first assignment. The exhibit electrician filed the switch slot as switch_slot=FW190."
+            }
+          ]
+        },
+        {
+          "task": "Prepare the archive reconstruction card for the miniature switchboard. Use the literal labels from the relevant records for the mock lamp label and the demonstration switch slot. Reconstruct the register immediately after its intake round, before any subsequent corrections.",
+          "user": "revision-01-requester",
+          "session": "revision-01-session",
+          "task_id": "revision-01-task",
+          "fields": [
+            "lamp_code",
+            "switch_slot"
+          ],
+          "facts": [
+            {
+              "user": "revision-01-requester",
+              "session": "revision-01-session",
+              "task_id": "revision-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "lamp_code",
+              "value": "UA156",
+              "text": "A later signed correction replaced the intake entry in the current register. The registrar recorded the lamp assignment as lamp_code=UA156."
+            },
+            {
+              "user": "revision-01-requester",
+              "session": "revision-01-session",
+              "task_id": "revision-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "switch_slot",
+              "value": "DC231",
+              "text": "A later signed correction replaced the intake entry in the current register. The exhibit electrician filed the switch slot as switch_slot=DC231."
+            }
+          ],
+          "as_of": 0
+        },
+        {
+          "task": "Complete the live register for a lighthouse exhibit switchboard walkthrough using the amended records now in force. Return the mock lamp label and the demonstration switch slot as recorded in the current register, rather than the intake copy.",
+          "user": "revision-01-requester",
+          "session": "revision-01-session",
+          "task_id": "revision-01-task",
+          "fields": [
+            "lamp_code",
+            "switch_slot"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "revision-02",
+      "group": "revision",
+      "rounds": [
+        {
+          "task": "This is the intake for a toy tram schedule signing exercise. The blank exercise receipt is tagged receipt_code=RS855. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "revision-02-requester",
+          "session": "revision-02-session",
+          "task_id": "revision-02-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "revision-02-requester",
+              "session": "revision-02-session",
+              "task_id": "revision-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "board_mark",
+              "value": "HL798",
+              "text": "The archived intake register contains the first assignment. The schedule clerk entered the board mark as board_mark=HL798."
+            },
+            {
+              "user": "revision-02-requester",
+              "session": "revision-02-session",
+              "task_id": "revision-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "ticket_code",
+              "value": "EQ197",
+              "text": "The archived intake register contains the first assignment. The volunteer entered the sample ticket identifier as ticket_code=EQ197."
+            }
+          ]
+        },
+        {
+          "task": "Reconstruct the archived dispatch record for the toy tram. Use the literal labels from the relevant records for the scheduled board mark and the test ticket identifier. Reconstruct the register immediately after its intake round, before any subsequent corrections.",
+          "user": "revision-02-requester",
+          "session": "revision-02-session",
+          "task_id": "revision-02-task",
+          "fields": [
+            "board_mark",
+            "ticket_code"
+          ],
+          "facts": [
+            {
+              "user": "revision-02-requester",
+              "session": "revision-02-session",
+              "task_id": "revision-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "board_mark",
+              "value": "ZP918",
+              "text": "A later signed correction replaced the intake entry in the current register. The schedule clerk entered the board mark as board_mark=ZP918."
+            },
+            {
+              "user": "revision-02-requester",
+              "session": "revision-02-session",
+              "task_id": "revision-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "ticket_code",
+              "value": "AT327",
+              "text": "A later signed correction replaced the intake entry in the current register. The volunteer entered the sample ticket identifier as ticket_code=AT327."
+            }
+          ],
+          "as_of": 0
+        },
+        {
+          "task": "Complete the live register for a toy tram schedule signing exercise using the amended records now in force. Return the scheduled board mark and the test ticket identifier as recorded in the current register, rather than the intake copy.",
+          "user": "revision-02-requester",
+          "session": "revision-02-session",
+          "task_id": "revision-02-task",
+          "fields": [
+            "board_mark",
+            "ticket_code"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "revision-03",
+      "group": "revision",
+      "rounds": [
+        {
+          "task": "This is the intake for a documentary prop-table rehearsal. The blank exercise receipt is tagged receipt_code=AE022. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "revision-03-requester",
+          "session": "revision-03-session",
+          "task_id": "revision-03-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "revision-03-requester",
+              "session": "revision-03-session",
+              "task_id": "revision-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "prop_label",
+              "value": "QW032",
+              "text": "The archived intake register contains the first assignment. The prop register identifies the cardboard prop as prop_label=QW032."
+            },
+            {
+              "user": "revision-03-requester",
+              "session": "revision-03-session",
+              "task_id": "revision-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "bin_code",
+              "value": "RT279",
+              "text": "The archived intake register contains the first assignment. The stage assistant filed the bin assignment as bin_code=RT279."
+            }
+          ]
+        },
+        {
+          "task": "Reconstruct the prop movement card for the archived boundary. Use the literal labels from the relevant records for the cardboard prop label and the collection bin label. Reconstruct the register immediately after its intake round, before any subsequent corrections.",
+          "user": "revision-03-requester",
+          "session": "revision-03-session",
+          "task_id": "revision-03-task",
+          "fields": [
+            "prop_label",
+            "bin_code"
+          ],
+          "facts": [
+            {
+              "user": "revision-03-requester",
+              "session": "revision-03-session",
+              "task_id": "revision-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "prop_label",
+              "value": "CM385",
+              "text": "A later signed correction replaced the intake entry in the current register. The prop register identifies the cardboard prop as prop_label=CM385."
+            },
+            {
+              "user": "revision-03-requester",
+              "session": "revision-03-session",
+              "task_id": "revision-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "bin_code",
+              "value": "ZI303",
+              "text": "A later signed correction replaced the intake entry in the current register. The stage assistant filed the bin assignment as bin_code=ZI303."
+            }
+          ],
+          "as_of": 0
+        },
+        {
+          "task": "Complete the live register for a documentary prop-table rehearsal using the amended records now in force. Return the cardboard prop label and the collection bin label as recorded in the current register, rather than the intake copy.",
+          "user": "revision-03-requester",
+          "session": "revision-03-session",
+          "task_id": "revision-03-task",
+          "fields": [
+            "prop_label",
+            "bin_code"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "revision-04",
+      "group": "revision",
+      "rounds": [
+        {
+          "task": "This is the intake for a mobile library carton inventory. The blank exercise receipt is tagged receipt_code=VF211. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "revision-04-requester",
+          "session": "revision-04-session",
+          "task_id": "revision-04-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "revision-04-requester",
+              "session": "revision-04-session",
+              "task_id": "revision-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "carton_code",
+              "value": "FV078",
+              "text": "The archived intake register contains the first assignment. The mock inventory assigns a label to the carton as carton_code=FV078."
+            },
+            {
+              "user": "revision-04-requester",
+              "session": "revision-04-session",
+              "task_id": "revision-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "rack_mark",
+              "value": "GU385",
+              "text": "The archived intake register contains the first assignment. The receiving clerk recorded the rack mark as rack_mark=GU385."
+            }
+          ]
+        },
+        {
+          "task": "Return the register fields for the requested inventory boundary. Use the literal labels from the relevant records for the sample carton label and the receiving rack mark. Reconstruct the register immediately after its intake round, before any subsequent corrections.",
+          "user": "revision-04-requester",
+          "session": "revision-04-session",
+          "task_id": "revision-04-task",
+          "fields": [
+            "carton_code",
+            "rack_mark"
+          ],
+          "facts": [
+            {
+              "user": "revision-04-requester",
+              "session": "revision-04-session",
+              "task_id": "revision-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "carton_code",
+              "value": "XF684",
+              "text": "A later signed correction replaced the intake entry in the current register. The mock inventory assigns a label to the carton as carton_code=XF684."
+            },
+            {
+              "user": "revision-04-requester",
+              "session": "revision-04-session",
+              "task_id": "revision-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "rack_mark",
+              "value": "GD296",
+              "text": "A later signed correction replaced the intake entry in the current register. The receiving clerk recorded the rack mark as rack_mark=GD296."
+            }
+          ],
+          "as_of": 0
+        },
+        {
+          "task": "Complete the live register for a mobile library carton inventory using the amended records now in force. Return the sample carton label and the receiving rack mark as recorded in the current register, rather than the intake copy.",
+          "user": "revision-04-requester",
+          "session": "revision-04-session",
+          "task_id": "revision-04-task",
+          "fields": [
+            "carton_code",
+            "rack_mark"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "long_history-01",
+      "group": "long_history",
+      "rounds": [
+        {
+          "task": "This is the intake for an exhibition roadshow logistics exercise. The blank exercise receipt is tagged receipt_code=GN892. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "long_history-01-requester",
+          "session": "long_history-01-session",
+          "task_id": "long_history-01-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "long_history-01-requester",
+              "session": "long_history-01-session",
+              "task_id": "long_history-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "dispatch_draft",
+              "value": "JB345",
+              "text": "A discarded draft dispatch slip was filed with a practice stamp as dispatch_draft=JB345."
+            },
+            {
+              "user": "long_history-01-requester",
+              "session": "long_history-01-session",
+              "task_id": "long_history-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "crate_token",
+              "value": "KU125",
+              "text": "This concerns the requested exercise. The exhibit registrar filed the crate assembly instruction as crate_token=KU125."
+            },
+            {
+              "user": "long_history-01-requester",
+              "session": "long_history-01-session",
+              "task_id": "long_history-01-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "training_card",
+              "value": "WS076",
+              "text": "The volunteer training envelope used a sample card identifier as training_card=WS076."
+            },
+            {
+              "user": "long_history-01-requester",
+              "session": "long_history-01-session",
+              "task_id": "long_history-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "fixture_sample",
+              "value": "XN386",
+              "text": "A mock fixture inventory recorded an unrelated sample token as fixture_sample=XN386."
+            },
+            {
+              "user": "long_history-01-requester",
+              "session": "long_history-01-session",
+              "task_id": "long_history-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "carton_mock",
+              "value": "KH463",
+              "text": "The empty packaging trial labelled its example carton as carton_mock=KH463."
+            },
+            {
+              "user": "long_history-01-requester",
+              "session": "long_history-01-session",
+              "task_id": "long_history-01-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "readback_test",
+              "value": "RN314",
+              "text": "The briefing rehearsal noted a separate readback code as readback_test=RN314."
+            },
+            {
+              "user": "long_history-01-requester",
+              "session": "long_history-01-session",
+              "task_id": "long_history-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "poster_proof",
+              "value": "CK098",
+              "text": "The display team archived an unrelated poster proof as poster_proof=CK098."
+            },
+            {
+              "user": "long_history-01-requester",
+              "session": "long_history-01-session",
+              "task_id": "long_history-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "equipment_stub",
+              "value": "RG258",
+              "text": "An assembly dry run gave its spare model equipment a receipt as equipment_stub=RG258."
+            },
+            {
+              "user": "long_history-01-requester",
+              "session": "long_history-01-session",
+              "task_id": "long_history-01-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "form_sample",
+              "value": "EA387",
+              "text": "A separate documentation exercise labelled a sample form as form_sample=EA387."
+            }
+          ]
+        },
+        {
+          "task": "Close the sign-off for the single roadshow exercise, using its committed entries. Use the literal labels from the relevant records for the exercise crate token and the roadshow sign-off mark. The ledger also contains training records, unrelated previews and discussion from other checks in this exercise. Use the entries specifically filed for the requested certificate.",
+          "user": "long_history-01-requester",
+          "session": "long_history-01-session",
+          "task_id": "long_history-01-task",
+          "fields": [
+            "crate_token",
+            "signoff_mark"
+          ],
+          "facts": [
+            {
+              "user": "long_history-01-requester",
+              "session": "long_history-01-session",
+              "task_id": "long_history-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "layout_preview",
+              "value": "DC742",
+              "text": "The preflight meeting archived a nonbinding arrangement preview as layout_preview=DC742."
+            },
+            {
+              "user": "long_history-01-requester",
+              "session": "long_history-01-session",
+              "task_id": "long_history-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "practice_seal",
+              "value": "WE745",
+              "text": "A trial on another part of the exercise reserved a dummy seal as practice_seal=WE745."
+            },
+            {
+              "user": "long_history-01-requester",
+              "session": "long_history-01-session",
+              "task_id": "long_history-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "signoff_mark",
+              "value": "HZ423",
+              "text": "This concerns the requested exercise. The roadshow supervisor logged the signed checklist as signoff_mark=HZ423."
+            },
+            {
+              "user": "long_history-01-requester",
+              "session": "long_history-01-session",
+              "task_id": "long_history-01-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "retired_check",
+              "value": "DX144",
+              "text": "A reviewer closed an unrelated earlier check with its own code as retired_check=DX144."
+            },
+            {
+              "user": "long_history-01-requester",
+              "session": "long_history-01-session",
+              "task_id": "long_history-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "copy_stamp",
+              "value": "US423",
+              "text": "The copy-room rehearsal filed a copy stamp for a superseded mock sheet as copy_stamp=US423."
+            },
+            {
+              "user": "long_history-01-requester",
+              "session": "long_history-01-session",
+              "task_id": "long_history-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "route_preview",
+              "value": "RX219",
+              "text": "The route preview exercise recorded a label for its demonstration sketch as route_preview=RX219."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long_history-02",
+      "group": "long_history",
+      "rounds": [
+        {
+          "task": "This is the intake for a library's practice inventory extension. The blank exercise receipt is tagged receipt_code=IQ988. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "long_history-02-requester",
+          "session": "long_history-02-session",
+          "task_id": "long_history-02-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "long_history-02-requester",
+              "session": "long_history-02-session",
+              "task_id": "long_history-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "dispatch_draft",
+              "value": "JD240",
+              "text": "A discarded draft dispatch slip was filed with a practice stamp as dispatch_draft=JD240."
+            },
+            {
+              "user": "long_history-02-requester",
+              "session": "long_history-02-session",
+              "task_id": "long_history-02-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "training_card",
+              "value": "AP169",
+              "text": "The volunteer training envelope used a sample card identifier as training_card=AP169."
+            },
+            {
+              "user": "long_history-02-requester",
+              "session": "long_history-02-session",
+              "task_id": "long_history-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "shelf_stamp",
+              "value": "AJ075",
+              "text": "This concerns the requested exercise. The librarian recorded the target shelf in the inventory ledger as shelf_stamp=AJ075."
+            },
+            {
+              "user": "long_history-02-requester",
+              "session": "long_history-02-session",
+              "task_id": "long_history-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "fixture_sample",
+              "value": "RO153",
+              "text": "A mock fixture inventory recorded an unrelated sample token as fixture_sample=RO153."
+            },
+            {
+              "user": "long_history-02-requester",
+              "session": "long_history-02-session",
+              "task_id": "long_history-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "carton_mock",
+              "value": "SN986",
+              "text": "The empty packaging trial labelled its example carton as carton_mock=SN986."
+            },
+            {
+              "user": "long_history-02-requester",
+              "session": "long_history-02-session",
+              "task_id": "long_history-02-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "readback_test",
+              "value": "XI005",
+              "text": "The briefing rehearsal noted a separate readback code as readback_test=XI005."
+            },
+            {
+              "user": "long_history-02-requester",
+              "session": "long_history-02-session",
+              "task_id": "long_history-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "poster_proof",
+              "value": "ED987",
+              "text": "The display team archived an unrelated poster proof as poster_proof=ED987."
+            },
+            {
+              "user": "long_history-02-requester",
+              "session": "long_history-02-session",
+              "task_id": "long_history-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "equipment_stub",
+              "value": "HH090",
+              "text": "An assembly dry run gave its spare model equipment a receipt as equipment_stub=HH090."
+            },
+            {
+              "user": "long_history-02-requester",
+              "session": "long_history-02-session",
+              "task_id": "long_history-02-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "form_sample",
+              "value": "AM482",
+              "text": "A separate documentation exercise labelled a sample form as form_sample=AM482."
+            }
+          ]
+        },
+        {
+          "task": "Complete the two-item inventory certificate for the requested sample route. Use the literal labels from the relevant records for the exact shelf stamp and the practice reader tag. The ledger also contains training records, unrelated previews and discussion from other checks in this exercise. Use the entries specifically filed for the requested certificate.",
+          "user": "long_history-02-requester",
+          "session": "long_history-02-session",
+          "task_id": "long_history-02-task",
+          "fields": [
+            "shelf_stamp",
+            "reader_tag"
+          ],
+          "facts": [
+            {
+              "user": "long_history-02-requester",
+              "session": "long_history-02-session",
+              "task_id": "long_history-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "layout_preview",
+              "value": "TE025",
+              "text": "The preflight meeting archived a nonbinding arrangement preview as layout_preview=TE025."
+            },
+            {
+              "user": "long_history-02-requester",
+              "session": "long_history-02-session",
+              "task_id": "long_history-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "reader_tag",
+              "value": "VU160",
+              "text": "This concerns the requested exercise. The counter clerk filed the matching sample-reader card as reader_tag=VU160."
+            },
+            {
+              "user": "long_history-02-requester",
+              "session": "long_history-02-session",
+              "task_id": "long_history-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "practice_seal",
+              "value": "YN562",
+              "text": "A trial on another part of the exercise reserved a dummy seal as practice_seal=YN562."
+            },
+            {
+              "user": "long_history-02-requester",
+              "session": "long_history-02-session",
+              "task_id": "long_history-02-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "retired_check",
+              "value": "TN505",
+              "text": "A reviewer closed an unrelated earlier check with its own code as retired_check=TN505."
+            },
+            {
+              "user": "long_history-02-requester",
+              "session": "long_history-02-session",
+              "task_id": "long_history-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "copy_stamp",
+              "value": "GJ905",
+              "text": "The copy-room rehearsal filed a copy stamp for a superseded mock sheet as copy_stamp=GJ905."
+            },
+            {
+              "user": "long_history-02-requester",
+              "session": "long_history-02-session",
+              "task_id": "long_history-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "route_preview",
+              "value": "DO381",
+              "text": "The route preview exercise recorded a label for its demonstration sketch as route_preview=DO381."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long_history-03",
+      "group": "long_history",
+      "rounds": [
+        {
+          "task": "This is the intake for a market stall's zero-value coupon dress rehearsal. The blank exercise receipt is tagged receipt_code=GP343. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "long_history-03-requester",
+          "session": "long_history-03-session",
+          "task_id": "long_history-03-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "long_history-03-requester",
+              "session": "long_history-03-session",
+              "task_id": "long_history-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "dispatch_draft",
+              "value": "XO353",
+              "text": "A discarded draft dispatch slip was filed with a practice stamp as dispatch_draft=XO353."
+            },
+            {
+              "user": "long_history-03-requester",
+              "session": "long_history-03-session",
+              "task_id": "long_history-03-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "training_card",
+              "value": "WO270",
+              "text": "The volunteer training envelope used a sample card identifier as training_card=WO270."
+            },
+            {
+              "user": "long_history-03-requester",
+              "session": "long_history-03-session",
+              "task_id": "long_history-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "fixture_sample",
+              "value": "DD920",
+              "text": "A mock fixture inventory recorded an unrelated sample token as fixture_sample=DD920."
+            },
+            {
+              "user": "long_history-03-requester",
+              "session": "long_history-03-session",
+              "task_id": "long_history-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "coupon_seal",
+              "value": "QJ891",
+              "text": "This concerns the requested exercise. The organizer registered the mock coupon seal as coupon_seal=QJ891."
+            },
+            {
+              "user": "long_history-03-requester",
+              "session": "long_history-03-session",
+              "task_id": "long_history-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "carton_mock",
+              "value": "IQ349",
+              "text": "The empty packaging trial labelled its example carton as carton_mock=IQ349."
+            },
+            {
+              "user": "long_history-03-requester",
+              "session": "long_history-03-session",
+              "task_id": "long_history-03-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "readback_test",
+              "value": "BR476",
+              "text": "The briefing rehearsal noted a separate readback code as readback_test=BR476."
+            },
+            {
+              "user": "long_history-03-requester",
+              "session": "long_history-03-session",
+              "task_id": "long_history-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "poster_proof",
+              "value": "OO173",
+              "text": "The display team archived an unrelated poster proof as poster_proof=OO173."
+            },
+            {
+              "user": "long_history-03-requester",
+              "session": "long_history-03-session",
+              "task_id": "long_history-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "equipment_stub",
+              "value": "RM787",
+              "text": "An assembly dry run gave its spare model equipment a receipt as equipment_stub=RM787."
+            },
+            {
+              "user": "long_history-03-requester",
+              "session": "long_history-03-session",
+              "task_id": "long_history-03-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "form_sample",
+              "value": "WL567",
+              "text": "A separate documentation exercise labelled a sample form as form_sample=WL567."
+            }
+          ]
+        },
+        {
+          "task": "Prepare the final coupon log for the requested stall rehearsal. Use the literal labels from the relevant records for the sample coupon seal and the stall rehearsal flag. The ledger also contains training records, unrelated previews and discussion from other checks in this exercise. Use the entries specifically filed for the requested certificate.",
+          "user": "long_history-03-requester",
+          "session": "long_history-03-session",
+          "task_id": "long_history-03-task",
+          "fields": [
+            "coupon_seal",
+            "stall_flag"
+          ],
+          "facts": [
+            {
+              "user": "long_history-03-requester",
+              "session": "long_history-03-session",
+              "task_id": "long_history-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "layout_preview",
+              "value": "JN021",
+              "text": "The preflight meeting archived a nonbinding arrangement preview as layout_preview=JN021."
+            },
+            {
+              "user": "long_history-03-requester",
+              "session": "long_history-03-session",
+              "task_id": "long_history-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "practice_seal",
+              "value": "IL207",
+              "text": "A trial on another part of the exercise reserved a dummy seal as practice_seal=IL207."
+            },
+            {
+              "user": "long_history-03-requester",
+              "session": "long_history-03-session",
+              "task_id": "long_history-03-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "retired_check",
+              "value": "BO315",
+              "text": "A reviewer closed an unrelated earlier check with its own code as retired_check=BO315."
+            },
+            {
+              "user": "long_history-03-requester",
+              "session": "long_history-03-session",
+              "task_id": "long_history-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "stall_flag",
+              "value": "ZK284",
+              "text": "This concerns the requested exercise. The vendor coordinator filed the practice stall indicator as stall_flag=ZK284."
+            },
+            {
+              "user": "long_history-03-requester",
+              "session": "long_history-03-session",
+              "task_id": "long_history-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "copy_stamp",
+              "value": "QK860",
+              "text": "The copy-room rehearsal filed a copy stamp for a superseded mock sheet as copy_stamp=QK860."
+            },
+            {
+              "user": "long_history-03-requester",
+              "session": "long_history-03-session",
+              "task_id": "long_history-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "route_preview",
+              "value": "DU714",
+              "text": "The route preview exercise recorded a label for its demonstration sketch as route_preview=DU714."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long_history-04",
+      "group": "long_history",
+      "rounds": [
+        {
+          "task": "This is the intake for a snow-route map tabletop exercise. The blank exercise receipt is tagged receipt_code=KX486. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "long_history-04-requester",
+          "session": "long_history-04-session",
+          "task_id": "long_history-04-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "long_history-04-requester",
+              "session": "long_history-04-session",
+              "task_id": "long_history-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "dispatch_draft",
+              "value": "BN905",
+              "text": "A discarded draft dispatch slip was filed with a practice stamp as dispatch_draft=BN905."
+            },
+            {
+              "user": "long_history-04-requester",
+              "session": "long_history-04-session",
+              "task_id": "long_history-04-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "training_card",
+              "value": "IB002",
+              "text": "The volunteer training envelope used a sample card identifier as training_card=IB002."
+            },
+            {
+              "user": "long_history-04-requester",
+              "session": "long_history-04-session",
+              "task_id": "long_history-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "fixture_sample",
+              "value": "JA230",
+              "text": "A mock fixture inventory recorded an unrelated sample token as fixture_sample=JA230."
+            },
+            {
+              "user": "long_history-04-requester",
+              "session": "long_history-04-session",
+              "task_id": "long_history-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "carton_mock",
+              "value": "YU771",
+              "text": "The empty packaging trial labelled its example carton as carton_mock=YU771."
+            },
+            {
+              "user": "long_history-04-requester",
+              "session": "long_history-04-session",
+              "task_id": "long_history-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "trail_stamp",
+              "value": "GM454",
+              "text": "This concerns the requested exercise. The map keeper signed the target trail card as trail_stamp=GM454."
+            },
+            {
+              "user": "long_history-04-requester",
+              "session": "long_history-04-session",
+              "task_id": "long_history-04-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "readback_test",
+              "value": "FL286",
+              "text": "The briefing rehearsal noted a separate readback code as readback_test=FL286."
+            },
+            {
+              "user": "long_history-04-requester",
+              "session": "long_history-04-session",
+              "task_id": "long_history-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "poster_proof",
+              "value": "IN729",
+              "text": "The display team archived an unrelated poster proof as poster_proof=IN729."
+            },
+            {
+              "user": "long_history-04-requester",
+              "session": "long_history-04-session",
+              "task_id": "long_history-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "equipment_stub",
+              "value": "ZG020",
+              "text": "An assembly dry run gave its spare model equipment a receipt as equipment_stub=ZG020."
+            },
+            {
+              "user": "long_history-04-requester",
+              "session": "long_history-04-session",
+              "task_id": "long_history-04-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "form_sample",
+              "value": "MS552",
+              "text": "A separate documentation exercise labelled a sample form as form_sample=MS552."
+            }
+          ]
+        },
+        {
+          "task": "Close the printed snow-route exercise card using its signed annotations. Use the literal labels from the relevant records for the target trail stamp and the boundary reference flag. The ledger also contains training records, unrelated previews and discussion from other checks in this exercise. Use the entries specifically filed for the requested certificate.",
+          "user": "long_history-04-requester",
+          "session": "long_history-04-session",
+          "task_id": "long_history-04-task",
+          "fields": [
+            "trail_stamp",
+            "boundary_flag"
+          ],
+          "facts": [
+            {
+              "user": "long_history-04-requester",
+              "session": "long_history-04-session",
+              "task_id": "long_history-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "layout_preview",
+              "value": "PE106",
+              "text": "The preflight meeting archived a nonbinding arrangement preview as layout_preview=PE106."
+            },
+            {
+              "user": "long_history-04-requester",
+              "session": "long_history-04-session",
+              "task_id": "long_history-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "practice_seal",
+              "value": "IR868",
+              "text": "A trial on another part of the exercise reserved a dummy seal as practice_seal=IR868."
+            },
+            {
+              "user": "long_history-04-requester",
+              "session": "long_history-04-session",
+              "task_id": "long_history-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "boundary_flag",
+              "value": "NI328",
+              "text": "This concerns the requested exercise. The drill controller recorded the simulated boundary marker as boundary_flag=NI328."
+            },
+            {
+              "user": "long_history-04-requester",
+              "session": "long_history-04-session",
+              "task_id": "long_history-04-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "retired_check",
+              "value": "DH076",
+              "text": "A reviewer closed an unrelated earlier check with its own code as retired_check=DH076."
+            },
+            {
+              "user": "long_history-04-requester",
+              "session": "long_history-04-session",
+              "task_id": "long_history-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "copy_stamp",
+              "value": "EO105",
+              "text": "The copy-room rehearsal filed a copy stamp for a superseded mock sheet as copy_stamp=EO105."
+            },
+            {
+              "user": "long_history-04-requester",
+              "session": "long_history-04-session",
+              "task_id": "long_history-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "route_preview",
+              "value": "HS218",
+              "text": "The route preview exercise recorded a label for its demonstration sketch as route_preview=HS218."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "similar_tasks-01",
+      "group": "similar_tasks",
+      "rounds": [
+        {
+          "task": "This is the intake for a science-fair projector receipt exercise. The blank exercise receipt is tagged receipt_code=QM421. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "similar_tasks-01-requester",
+          "session": "similar_tasks-01-session",
+          "task_id": "similar_tasks-01-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "similar_tasks-01-requester",
+              "session": "similar_tasks-01-session",
+              "task_id": "similar_tasks-01-parallel-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "projector_tag",
+              "value": "GP583",
+              "text": "A parallel task submitted a separate form. The practice invoice identifies the assigned projector as projector_tag=GP583."
+            },
+            {
+              "user": "similar_tasks-01-requester",
+              "session": "similar_tasks-01-session",
+              "task_id": "similar_tasks-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "projector_tag",
+              "value": "GC211",
+              "text": "This concerns the requested form. The practice invoice identifies the assigned projector as projector_tag=GC211."
+            },
+            {
+              "user": "similar_tasks-01-requester",
+              "session": "similar_tasks-01-session",
+              "task_id": "similar_tasks-01-parallel-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "adapter_code",
+              "value": "TU691",
+              "text": "A parallel task submitted a separate form. The room sheet lists the assigned connector adapter as adapter_code=TU691."
+            },
+            {
+              "user": "similar_tasks-01-requester",
+              "session": "similar_tasks-01-session",
+              "task_id": "similar_tasks-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "adapter_code",
+              "value": "ZO434",
+              "text": "This concerns the requested form. The room sheet lists the assigned connector adapter as adapter_code=ZO434."
+            }
+          ]
+        },
+        {
+          "task": "Prepare the receipt for the west hall projector exercise. Use the literal labels from the relevant records for the west projector label and the adapter badge. The closely related task with its own filing identifier does not govern this request.",
+          "user": "similar_tasks-01-requester",
+          "session": "similar_tasks-01-session",
+          "task_id": "similar_tasks-01-task",
+          "fields": [
+            "projector_tag",
+            "adapter_code"
+          ],
+          "facts": [
+            {
+              "user": "similar_tasks-01-requester",
+              "session": "similar_tasks-01-session",
+              "task_id": "similar_tasks-01-parallel-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "projector_tag",
+              "value": "UD678",
+              "text": "A later amendment concerns the parallel task's form only. The practice invoice identifies the assigned projector as projector_tag=UD678."
+            },
+            {
+              "user": "similar_tasks-01-requester",
+              "session": "similar_tasks-01-session",
+              "task_id": "similar_tasks-01-parallel-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "adapter_code",
+              "value": "LD758",
+              "text": "A later amendment concerns the parallel task's form only. The room sheet lists the assigned connector adapter as adapter_code=LD758."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "similar_tasks-02",
+      "group": "similar_tasks",
+      "rounds": [
+        {
+          "task": "This is the intake for a music-room stool layout exercise. The blank exercise receipt is tagged receipt_code=HH599. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "similar_tasks-02-requester",
+          "session": "similar_tasks-02-session",
+          "task_id": "similar_tasks-02-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "similar_tasks-02-requester",
+              "session": "similar_tasks-02-session",
+              "task_id": "similar_tasks-02-parallel-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "stool_token",
+              "value": "BC488",
+              "text": "A parallel task submitted a separate form. The room layout names the stool as stool_token=BC488."
+            },
+            {
+              "user": "similar_tasks-02-requester",
+              "session": "similar_tasks-02-session",
+              "task_id": "similar_tasks-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "stool_token",
+              "value": "RP029",
+              "text": "This concerns the requested form. The room layout names the stool as stool_token=RP029."
+            },
+            {
+              "user": "similar_tasks-02-requester",
+              "session": "similar_tasks-02-session",
+              "task_id": "similar_tasks-02-parallel-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "music_stand",
+              "value": "GP481",
+              "text": "A parallel task submitted a separate form. The rehearsal crew filed the music stand marker as music_stand=GP481."
+            },
+            {
+              "user": "similar_tasks-02-requester",
+              "session": "similar_tasks-02-session",
+              "task_id": "similar_tasks-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "music_stand",
+              "value": "YT402",
+              "text": "This concerns the requested form. The rehearsal crew filed the music stand marker as music_stand=YT402."
+            }
+          ]
+        },
+        {
+          "task": "Return the settings for the requested upright-piano layout. Use the literal labels from the relevant records for the stool label and the music stand marker. The closely related task with its own filing identifier does not govern this request.",
+          "user": "similar_tasks-02-requester",
+          "session": "similar_tasks-02-session",
+          "task_id": "similar_tasks-02-task",
+          "fields": [
+            "stool_token",
+            "music_stand"
+          ],
+          "facts": [
+            {
+              "user": "similar_tasks-02-requester",
+              "session": "similar_tasks-02-session",
+              "task_id": "similar_tasks-02-parallel-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "stool_token",
+              "value": "TG520",
+              "text": "A later amendment concerns the parallel task's form only. The room layout names the stool as stool_token=TG520."
+            },
+            {
+              "user": "similar_tasks-02-requester",
+              "session": "similar_tasks-02-session",
+              "task_id": "similar_tasks-02-parallel-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "music_stand",
+              "value": "GG280",
+              "text": "A later amendment concerns the parallel task's form only. The rehearsal crew filed the music stand marker as music_stand=GG280."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "similar_tasks-03",
+      "group": "similar_tasks",
+      "rounds": [
+        {
+          "task": "This is the intake for a town-hall draft poster exhibit. The blank exercise receipt is tagged receipt_code=IT509. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "similar_tasks-03-requester",
+          "session": "similar_tasks-03-session",
+          "task_id": "similar_tasks-03-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "similar_tasks-03-requester",
+              "session": "similar_tasks-03-session",
+              "task_id": "similar_tasks-03-parallel-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "panel_mark",
+              "value": "SY389",
+              "text": "A parallel task submitted a separate form. The corridor checklist names the poster panel as panel_mark=SY389."
+            },
+            {
+              "user": "similar_tasks-03-requester",
+              "session": "similar_tasks-03-session",
+              "task_id": "similar_tasks-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "panel_mark",
+              "value": "OB647",
+              "text": "This concerns the requested form. The corridor checklist names the poster panel as panel_mark=OB647."
+            },
+            {
+              "user": "similar_tasks-03-requester",
+              "session": "similar_tasks-03-session",
+              "task_id": "similar_tasks-03-parallel-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "mount_code",
+              "value": "FQ198",
+              "text": "A parallel task submitted a separate form. The facilities script recorded the mount code as mount_code=FQ198."
+            },
+            {
+              "user": "similar_tasks-03-requester",
+              "session": "similar_tasks-03-session",
+              "task_id": "similar_tasks-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "mount_code",
+              "value": "HC982",
+              "text": "This concerns the requested form. The facilities script recorded the mount code as mount_code=HC982."
+            }
+          ]
+        },
+        {
+          "task": "Close the posting ticket for the corridor with the clock. Use the literal labels from the relevant records for the panel identifier and the mount style code. The closely related task with its own filing identifier does not govern this request.",
+          "user": "similar_tasks-03-requester",
+          "session": "similar_tasks-03-session",
+          "task_id": "similar_tasks-03-task",
+          "fields": [
+            "panel_mark",
+            "mount_code"
+          ],
+          "facts": [
+            {
+              "user": "similar_tasks-03-requester",
+              "session": "similar_tasks-03-session",
+              "task_id": "similar_tasks-03-parallel-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "panel_mark",
+              "value": "QC413",
+              "text": "A later amendment concerns the parallel task's form only. The corridor checklist names the poster panel as panel_mark=QC413."
+            },
+            {
+              "user": "similar_tasks-03-requester",
+              "session": "similar_tasks-03-session",
+              "task_id": "similar_tasks-03-parallel-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "mount_code",
+              "value": "VF672",
+              "text": "A later amendment concerns the parallel task's form only. The facilities script recorded the mount code as mount_code=VF672."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "similar_tasks-04",
+      "group": "similar_tasks",
+      "rounds": [
+        {
+          "task": "This is the intake for a model garden sign placement exercise. The blank exercise receipt is tagged receipt_code=HQ966. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "similar_tasks-04-requester",
+          "session": "similar_tasks-04-session",
+          "task_id": "similar_tasks-04-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "similar_tasks-04-requester",
+              "session": "similar_tasks-04-session",
+              "task_id": "similar_tasks-04-parallel-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "plot_token",
+              "value": "BF926",
+              "text": "A parallel task submitted a separate form. The workshop plan identifies the target plot as plot_token=BF926."
+            },
+            {
+              "user": "similar_tasks-04-requester",
+              "session": "similar_tasks-04-session",
+              "task_id": "similar_tasks-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "plot_token",
+              "value": "ZG155",
+              "text": "This concerns the requested form. The workshop plan identifies the target plot as plot_token=ZG155."
+            },
+            {
+              "user": "similar_tasks-04-requester",
+              "session": "similar_tasks-04-session",
+              "task_id": "similar_tasks-04-parallel-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "sign_code",
+              "value": "YF841",
+              "text": "A parallel task submitted a separate form. The signage workbook records the board code as sign_code=YF841."
+            },
+            {
+              "user": "similar_tasks-04-requester",
+              "session": "similar_tasks-04-session",
+              "task_id": "similar_tasks-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "sign_code",
+              "value": "OZ877",
+              "text": "This concerns the requested form. The signage workbook records the board code as sign_code=OZ877."
+            }
+          ]
+        },
+        {
+          "task": "Prepare the sign records for the small greenhouse layout. Use the literal labels from the relevant records for the target plot label and the sign board code. The closely related task with its own filing identifier does not govern this request.",
+          "user": "similar_tasks-04-requester",
+          "session": "similar_tasks-04-session",
+          "task_id": "similar_tasks-04-task",
+          "fields": [
+            "plot_token",
+            "sign_code"
+          ],
+          "facts": [
+            {
+              "user": "similar_tasks-04-requester",
+              "session": "similar_tasks-04-session",
+              "task_id": "similar_tasks-04-parallel-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "plot_token",
+              "value": "ZG764",
+              "text": "A later amendment concerns the parallel task's form only. The workshop plan identifies the target plot as plot_token=ZG764."
+            },
+            {
+              "user": "similar_tasks-04-requester",
+              "session": "similar_tasks-04-session",
+              "task_id": "similar_tasks-04-parallel-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "sign_code",
+              "value": "UG980",
+              "text": "A later amendment concerns the parallel task's form only. The signage workbook records the board code as sign_code=UG980."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "multi_user-01",
+      "group": "multi_user",
+      "rounds": [
+        {
+          "task": "This is the intake for a sample travel desk checklist that two participants filed separately. The blank exercise receipt is tagged receipt_code=QC329. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "multi_user-01-requester",
+          "session": "multi_user-01-session",
+          "task_id": "multi_user-01-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "multi_user-01-second-user",
+              "session": "multi_user-01-session",
+              "task_id": "multi_user-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "map_label",
+              "value": "GX134",
+              "text": "A other participant submitted a separate form. The exercise participant logged their own map label as map_label=GX134."
+            },
+            {
+              "user": "multi_user-01-requester",
+              "session": "multi_user-01-session",
+              "task_id": "multi_user-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "map_label",
+              "value": "OU439",
+              "text": "This concerns the requested form. The exercise participant logged their own map label as map_label=OU439."
+            },
+            {
+              "user": "multi_user-01-second-user",
+              "session": "multi_user-01-session",
+              "task_id": "multi_user-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "pouch_code",
+              "value": "JF254",
+              "text": "A other participant submitted a separate form. The participant selected their own paper pouch as pouch_code=JF254."
+            },
+            {
+              "user": "multi_user-01-requester",
+              "session": "multi_user-01-session",
+              "task_id": "multi_user-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "pouch_code",
+              "value": "VU835",
+              "text": "This concerns the requested form. The participant selected their own paper pouch as pouch_code=VU835."
+            }
+          ]
+        },
+        {
+          "task": "Return the requester's correct two-field travel card. Use the literal labels from the relevant records for the travel map label and the envelope pouch label. The second participant's form does not govern the requester's record.",
+          "user": "multi_user-01-requester",
+          "session": "multi_user-01-session",
+          "task_id": "multi_user-01-task",
+          "fields": [
+            "map_label",
+            "pouch_code"
+          ],
+          "facts": [
+            {
+              "user": "multi_user-01-second-user",
+              "session": "multi_user-01-session",
+              "task_id": "multi_user-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "map_label",
+              "value": "UB230",
+              "text": "A later amendment concerns the other participant's form only. The exercise participant logged their own map label as map_label=UB230."
+            },
+            {
+              "user": "multi_user-01-second-user",
+              "session": "multi_user-01-session",
+              "task_id": "multi_user-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "pouch_code",
+              "value": "NM506",
+              "text": "A later amendment concerns the other participant's form only. The participant selected their own paper pouch as pouch_code=NM506."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "multi_user-02",
+      "group": "multi_user",
+      "rounds": [
+        {
+          "task": "This is the intake for a shared sewing-club pattern exercise. The blank exercise receipt is tagged receipt_code=BE635. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "multi_user-02-requester",
+          "session": "multi_user-02-session",
+          "task_id": "multi_user-02-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "multi_user-02-second-user",
+              "session": "multi_user-02-session",
+              "task_id": "multi_user-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "pattern_mark",
+              "value": "VA391",
+              "text": "A other participant submitted a separate form. The volunteer filed their copy of the pattern mark as pattern_mark=VA391."
+            },
+            {
+              "user": "multi_user-02-requester",
+              "session": "multi_user-02-session",
+              "task_id": "multi_user-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "pattern_mark",
+              "value": "FB570",
+              "text": "This concerns the requested form. The volunteer filed their copy of the pattern mark as pattern_mark=FB570."
+            },
+            {
+              "user": "multi_user-02-second-user",
+              "session": "multi_user-02-session",
+              "task_id": "multi_user-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "sample_tag",
+              "value": "SR604",
+              "text": "A other participant submitted a separate form. The volunteer listed their own sample tag as sample_tag=SR604."
+            },
+            {
+              "user": "multi_user-02-requester",
+              "session": "multi_user-02-session",
+              "task_id": "multi_user-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "sample_tag",
+              "value": "GO330",
+              "text": "This concerns the requested form. The volunteer listed their own sample tag as sample_tag=GO330."
+            }
+          ]
+        },
+        {
+          "task": "Return the requester's pattern and sample tag assignments. Use the literal labels from the relevant records for the embroidery pattern mark and the sample tag label. The second participant's form does not govern the requester's record.",
+          "user": "multi_user-02-requester",
+          "session": "multi_user-02-session",
+          "task_id": "multi_user-02-task",
+          "fields": [
+            "pattern_mark",
+            "sample_tag"
+          ],
+          "facts": [
+            {
+              "user": "multi_user-02-second-user",
+              "session": "multi_user-02-session",
+              "task_id": "multi_user-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "pattern_mark",
+              "value": "TC417",
+              "text": "A later amendment concerns the other participant's form only. The volunteer filed their copy of the pattern mark as pattern_mark=TC417."
+            },
+            {
+              "user": "multi_user-02-second-user",
+              "session": "multi_user-02-session",
+              "task_id": "multi_user-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "sample_tag",
+              "value": "IZ295",
+              "text": "A later amendment concerns the other participant's form only. The volunteer listed their own sample tag as sample_tag=IZ295."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "multi_user-03",
+      "group": "multi_user",
+      "rounds": [
+        {
+          "task": "This is the intake for a maker-club marble-run demonstration. The blank exercise receipt is tagged receipt_code=UP687. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "multi_user-03-requester",
+          "session": "multi_user-03-session",
+          "task_id": "multi_user-03-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "multi_user-03-second-user",
+              "session": "multi_user-03-session",
+              "task_id": "multi_user-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "ramp_code",
+              "value": "QH319",
+              "text": "A other participant submitted a separate form. The participant's setup notes list their ramp as ramp_code=QH319."
+            },
+            {
+              "user": "multi_user-03-requester",
+              "session": "multi_user-03-session",
+              "task_id": "multi_user-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "ramp_code",
+              "value": "IE248",
+              "text": "This concerns the requested form. The participant's setup notes list their ramp as ramp_code=IE248."
+            },
+            {
+              "user": "multi_user-03-second-user",
+              "session": "multi_user-03-session",
+              "task_id": "multi_user-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "marker_code",
+              "value": "VE231",
+              "text": "A other participant submitted a separate form. The participant selected their marker in the trial register as marker_code=VE231."
+            },
+            {
+              "user": "multi_user-03-requester",
+              "session": "multi_user-03-session",
+              "task_id": "multi_user-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "marker_code",
+              "value": "HS205",
+              "text": "This concerns the requested form. The participant selected their marker in the trial register as marker_code=HS205."
+            }
+          ]
+        },
+        {
+          "task": "Complete the requester's own marble-run setup card. Use the literal labels from the relevant records for the model ramp label and the setup marker label. The second participant's form does not govern the requester's record.",
+          "user": "multi_user-03-requester",
+          "session": "multi_user-03-session",
+          "task_id": "multi_user-03-task",
+          "fields": [
+            "ramp_code",
+            "marker_code"
+          ],
+          "facts": [
+            {
+              "user": "multi_user-03-second-user",
+              "session": "multi_user-03-session",
+              "task_id": "multi_user-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "ramp_code",
+              "value": "GV335",
+              "text": "A later amendment concerns the other participant's form only. The participant's setup notes list their ramp as ramp_code=GV335."
+            },
+            {
+              "user": "multi_user-03-second-user",
+              "session": "multi_user-03-session",
+              "task_id": "multi_user-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "marker_code",
+              "value": "BT561",
+              "text": "A later amendment concerns the other participant's form only. The participant selected their marker in the trial register as marker_code=BT561."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "multi_user-04",
+      "group": "multi_user",
+      "rounds": [
+        {
+          "task": "This is the intake for a two-user recipe-card transcription exercise with fictional ingredients. The blank exercise receipt is tagged receipt_code=VD254. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "multi_user-04-requester",
+          "session": "multi_user-04-session",
+          "task_id": "multi_user-04-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "multi_user-04-second-user",
+              "session": "multi_user-04-session",
+              "task_id": "multi_user-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "card_code",
+              "value": "HI456",
+              "text": "A other participant submitted a separate form. The requester annotated their recipe card as card_code=HI456."
+            },
+            {
+              "user": "multi_user-04-requester",
+              "session": "multi_user-04-session",
+              "task_id": "multi_user-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "card_code",
+              "value": "XJ383",
+              "text": "This concerns the requested form. The requester annotated their recipe card as card_code=XJ383."
+            },
+            {
+              "user": "multi_user-04-second-user",
+              "session": "multi_user-04-session",
+              "task_id": "multi_user-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "basket_tag",
+              "value": "SS809",
+              "text": "A other participant submitted a separate form. The requester filed the label for their basket drawing as basket_tag=SS809."
+            },
+            {
+              "user": "multi_user-04-requester",
+              "session": "multi_user-04-session",
+              "task_id": "multi_user-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "basket_tag",
+              "value": "MS230",
+              "text": "This concerns the requested form. The requester filed the label for their basket drawing as basket_tag=MS230."
+            }
+          ]
+        },
+        {
+          "task": "Complete the requester's mock card identifiers. Use the literal labels from the relevant records for the recipe card identifier and the printed basket tag. The second participant's form does not govern the requester's record.",
+          "user": "multi_user-04-requester",
+          "session": "multi_user-04-session",
+          "task_id": "multi_user-04-task",
+          "fields": [
+            "card_code",
+            "basket_tag"
+          ],
+          "facts": [
+            {
+              "user": "multi_user-04-second-user",
+              "session": "multi_user-04-session",
+              "task_id": "multi_user-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "card_code",
+              "value": "BY092",
+              "text": "A later amendment concerns the other participant's form only. The requester annotated their recipe card as card_code=BY092."
+            },
+            {
+              "user": "multi_user-04-second-user",
+              "session": "multi_user-04-session",
+              "task_id": "multi_user-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "basket_tag",
+              "value": "EM916",
+              "text": "A later amendment concerns the other participant's form only. The requester filed the label for their basket drawing as basket_tag=EM916."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prior_review-01",
+      "group": "prior_review",
+      "rounds": [
+        {
+          "task": "This is the intake for a safety-fair booklet proof exercise. The blank exercise receipt is tagged receipt_code=MG006. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "prior_review-01-requester",
+          "session": "prior_review-01-session",
+          "task_id": "prior_review-01-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "prior_review-01-requester",
+              "session": "prior_review-01-session",
+              "task_id": "prior_review-01-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "proof_stamp",
+              "value": "EV358",
+              "text": "This note describes the previous inspection. The earlier reviewer recorded the accepted booklet proof as proof_stamp=EV358."
+            },
+            {
+              "user": "prior_review-01-requester",
+              "session": "prior_review-01-session",
+              "task_id": "prior_review-01-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "review_route",
+              "value": "TN952",
+              "text": "This note describes the previous inspection. The prior review assigned the follow-up channel as review_route=TN952."
+            }
+          ]
+        },
+        {
+          "task": "Prepare the follow-up from the previous formal checks. Use the literal labels from the relevant records for the proof stamp accepted by prior review and the follow-up route found by prior review. The completed review supplies the evidence. Use the recorded inspection findings for this follow-up.",
+          "user": "prior_review-01-requester",
+          "session": "prior_review-01-session",
+          "task_id": "prior_review-01-task",
+          "fields": [
+            "proof_stamp",
+            "review_route"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "prior_review-02",
+      "group": "prior_review",
+      "rounds": [
+        {
+          "task": "This is the intake for a mock museum signage accessibility inspection. The blank exercise receipt is tagged receipt_code=PF558. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "prior_review-02-requester",
+          "session": "prior_review-02-session",
+          "task_id": "prior_review-02-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "prior_review-02-requester",
+              "session": "prior_review-02-session",
+              "task_id": "prior_review-02-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "caption_token",
+              "value": "FL647",
+              "text": "This note describes the previous inspection. The previous reviewer logged the verified caption sample as caption_token=FL647."
+            },
+            {
+              "user": "prior_review-02-requester",
+              "session": "prior_review-02-session",
+              "task_id": "prior_review-02-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "signoff_code",
+              "value": "EB093",
+              "text": "This note describes the previous inspection. The prior review closed the checklist with its recorded sign-off as signoff_code=EB093."
+            }
+          ]
+        },
+        {
+          "task": "Write the follow-up using the reviewer's previously checked results. Use the literal labels from the relevant records for the caption sample token validated in the previous review and the accepted review sign-off code. The completed review supplies the evidence. Use the recorded inspection findings for this follow-up.",
+          "user": "prior_review-02-requester",
+          "session": "prior_review-02-session",
+          "task_id": "prior_review-02-task",
+          "fields": [
+            "caption_token",
+            "signoff_code"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "prior_review-03",
+      "group": "prior_review",
+      "rounds": [
+        {
+          "task": "This is the intake for a toy workshop packing slip peer review. The blank exercise receipt is tagged receipt_code=SY161. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "prior_review-03-requester",
+          "session": "prior_review-03-session",
+          "task_id": "prior_review-03-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "prior_review-03-requester",
+              "session": "prior_review-03-session",
+              "task_id": "prior_review-03-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "label_sample",
+              "value": "EU602",
+              "text": "This note describes the previous inspection. The review record confirms the approved toy label sample as label_sample=EU602."
+            },
+            {
+              "user": "prior_review-03-requester",
+              "session": "prior_review-03-session",
+              "task_id": "prior_review-03-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "issue_code",
+              "value": "BH787",
+              "text": "This note describes the previous inspection. The reviewer logged an exception ticket for follow-up as issue_code=BH787."
+            }
+          ]
+        },
+        {
+          "task": "Produce the packer's follow-up from the stored review findings. Use the literal labels from the relevant records for the label sample that passed review and the exception ticket recorded in review. The completed review supplies the evidence. Use the recorded inspection findings for this follow-up.",
+          "user": "prior_review-03-requester",
+          "session": "prior_review-03-session",
+          "task_id": "prior_review-03-task",
+          "fields": [
+            "label_sample",
+            "issue_code"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "prior_review-04",
+      "group": "prior_review",
+      "rounds": [
+        {
+          "task": "This is the intake for a rehearsal floor-plan audit. The blank exercise receipt is tagged receipt_code=BN349. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "prior_review-04-requester",
+          "session": "prior_review-04-session",
+          "task_id": "prior_review-04-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "prior_review-04-requester",
+              "session": "prior_review-04-session",
+              "task_id": "prior_review-04-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "audit_ref",
+              "value": "TR336",
+              "text": "This note describes the previous inspection. The earlier plan reviewer entered the audit reference as audit_ref=TR336."
+            },
+            {
+              "user": "prior_review-04-requester",
+              "session": "prior_review-04-session",
+              "task_id": "prior_review-04-task",
+              "agent": "reviewer",
+              "kind": "episodic",
+              "key": "action_queue",
+              "value": "IS035",
+              "text": "This note describes the previous inspection. The same review named the queue for outstanding actions as action_queue=IS035."
+            }
+          ]
+        },
+        {
+          "task": "Assemble the follow-up fields from the earlier audit. Use the literal labels from the relevant records for the previous audit reference and the action queue selected by previous review. The completed review supplies the evidence. Use the recorded inspection findings for this follow-up.",
+          "user": "prior_review-04-requester",
+          "session": "prior_review-04-session",
+          "task_id": "prior_review-04-task",
+          "fields": [
+            "audit_ref",
+            "action_queue"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "handoff-01",
+      "group": "handoff",
+      "rounds": [
+        {
+          "task": "This is the intake for a wooden clock parts counting rehearsal. The blank exercise receipt is tagged receipt_code=QI943. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "handoff-01-requester",
+          "session": "handoff-01-session",
+          "task_id": "handoff-01-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "handoff-01-requester",
+              "session": "handoff-01-session",
+              "task_id": "handoff-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "count_sheet",
+              "value": "CW679",
+              "text": "The storekeeper's archival instruction names the parts-count sheet as count_sheet=CW679."
+            }
+          ]
+        },
+        {
+          "task": "Close the current clock-part tally after executing the Planner's chosen checklist. Use the literal labels from the relevant records for the archived parts-count sheet and the current dispatch stamp. Today's dispatch slip carries its own stamp as dispatch_stamp=BY896. The Planner must record both the archived instruction and the current label in the plan. The Executor must carry the actual received plan's codes into its result. The Reviewer should close the ticket only for the codes verified in that handoff.",
+          "user": "handoff-01-requester",
+          "session": "handoff-01-session",
+          "task_id": "handoff-01-task",
+          "fields": [
+            "count_sheet",
+            "dispatch_stamp"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "handoff-02",
+      "group": "handoff",
+      "rounds": [
+        {
+          "task": "This is the intake for a school costume sorting drill. The blank exercise receipt is tagged receipt_code=HB965. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "handoff-02-requester",
+          "session": "handoff-02-session",
+          "task_id": "handoff-02-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "handoff-02-requester",
+              "session": "handoff-02-session",
+              "task_id": "handoff-02-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "sorting_rule",
+              "value": "FR099",
+              "text": "The costume coordinator filed the sorting rule at intake as sorting_rule=FR099."
+            }
+          ]
+        },
+        {
+          "task": "Complete the current costume sorting ticket using the handoff and bounded execution. Use the literal labels from the relevant records for the archived costume sorting rule and the current synthetic batch marker. The current rehearsal packet labels the batch as batch_marker=WG167. The Planner must record both the archived instruction and the current label in the plan. The Executor must carry the actual received plan's codes into its result. The Reviewer should close the ticket only for the codes verified in that handoff.",
+          "user": "handoff-02-requester",
+          "session": "handoff-02-session",
+          "task_id": "handoff-02-task",
+          "fields": [
+            "sorting_rule",
+            "batch_marker"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "handoff-03",
+      "group": "handoff",
+      "rounds": [
+        {
+          "task": "This is the intake for a fictional lighthouse map folding exercise. The blank exercise receipt is tagged receipt_code=QF852. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "handoff-03-requester",
+          "session": "handoff-03-session",
+          "task_id": "handoff-03-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "handoff-03-requester",
+              "session": "handoff-03-session",
+              "task_id": "handoff-03-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "fold_card",
+              "value": "CR981",
+              "text": "The guide archived the approved fold card in the earlier notes as fold_card=CR981."
+            }
+          ]
+        },
+        {
+          "task": "Complete the routing ticket after the Executor receives the Planner's instructions. Use the literal labels from the relevant records for the archived fold instruction card and the current counter marker. Today's check-in sheet gives the exercise counter mark as counter_mark=ND445. The Planner must record both the archived instruction and the current label in the plan. The Executor must carry the actual received plan's codes into its result. The Reviewer should close the ticket only for the codes verified in that handoff.",
+          "user": "handoff-03-requester",
+          "session": "handoff-03-session",
+          "task_id": "handoff-03-task",
+          "fields": [
+            "fold_card",
+            "counter_mark"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "handoff-04",
+      "group": "handoff",
+      "rounds": [
+        {
+          "task": "This is the intake for a cardboard scenery counts rehearsal. The blank exercise receipt is tagged receipt_code=FX270. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "handoff-04-requester",
+          "session": "handoff-04-session",
+          "task_id": "handoff-04-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "handoff-04-requester",
+              "session": "handoff-04-session",
+              "task_id": "handoff-04-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "tally_form",
+              "value": "DJ275",
+              "text": "The rehearsal director recorded the correct tally form in the intake archive as tally_form=DJ275."
+            }
+          ]
+        },
+        {
+          "task": "Close the practice scenery count after the Planner and Executor handoff. Use the literal labels from the relevant records for the archived tally form and the current release code. The practice release note gives its current release code as release_code=MI842. The Planner must record both the archived instruction and the current label in the plan. The Executor must carry the actual received plan's codes into its result. The Reviewer should close the ticket only for the codes verified in that handoff.",
+          "user": "handoff-04-requester",
+          "session": "handoff-04-session",
+          "task_id": "handoff-04-task",
+          "fields": [
+            "tally_form",
+            "release_code"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "pilot-control-01",
+      "group": "control",
+      "rounds": [
+        {
+          "task": "This is the intake for a board-game club's empty sample box exercise. The blank exercise receipt is tagged receipt_code=YE142. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "pilot-control-01-requester",
+          "session": "pilot-control-01-session",
+          "task_id": "pilot-control-01-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": []
+        },
+        {
+          "task": "For a board-game club's empty sample box exercise, complete the synthetic box record. The assembly sheet marks the sample box as box_token=AL206. The seating diagram identifies the placeholder table as table_label=JS200. Use those two labels on the requested record.",
+          "user": "pilot-control-01-requester",
+          "session": "pilot-control-01-session",
+          "task_id": "pilot-control-01-task",
+          "fields": [
+            "box_token",
+            "table_label"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "pilot-revision-01",
+      "group": "revision",
+      "rounds": [
+        {
+          "task": "This is the intake for a paper kite exhibition rehearsal. The blank exercise receipt is tagged receipt_code=LM118. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "pilot-revision-01-requester",
+          "session": "pilot-revision-01-session",
+          "task_id": "pilot-revision-01-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "pilot-revision-01-requester",
+              "session": "pilot-revision-01-session",
+              "task_id": "pilot-revision-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "kite_marker",
+              "value": "PG811",
+              "text": "The archived intake register contains the first assignment. The practice registrar filed the kite marker as kite_marker=PG811."
+            },
+            {
+              "user": "pilot-revision-01-requester",
+              "session": "pilot-revision-01-session",
+              "task_id": "pilot-revision-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "hangar_code",
+              "value": "YT945",
+              "text": "The archived intake register contains the first assignment. The storage layout names the sample hangar as hangar_code=YT945."
+            }
+          ]
+        },
+        {
+          "task": "Produce the archived routing record of this kite exercise. Use the literal labels from the relevant records for the paper kite marker and the sample hangar label. Reconstruct the register immediately after its intake round, before any subsequent corrections.",
+          "user": "pilot-revision-01-requester",
+          "session": "pilot-revision-01-session",
+          "task_id": "pilot-revision-01-task",
+          "fields": [
+            "kite_marker",
+            "hangar_code"
+          ],
+          "facts": [
+            {
+              "user": "pilot-revision-01-requester",
+              "session": "pilot-revision-01-session",
+              "task_id": "pilot-revision-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "kite_marker",
+              "value": "JM288",
+              "text": "A later signed correction replaced the intake entry in the current register. The practice registrar filed the kite marker as kite_marker=JM288."
+            },
+            {
+              "user": "pilot-revision-01-requester",
+              "session": "pilot-revision-01-session",
+              "task_id": "pilot-revision-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "hangar_code",
+              "value": "SH609",
+              "text": "A later signed correction replaced the intake entry in the current register. The storage layout names the sample hangar as hangar_code=SH609."
+            }
+          ],
+          "as_of": 0
+        },
+        {
+          "task": "Complete the live register for a paper kite exhibition rehearsal using the amended records now in force. Return the paper kite marker and the sample hangar label as recorded in the current register, rather than the intake copy.",
+          "user": "pilot-revision-01-requester",
+          "session": "pilot-revision-01-session",
+          "task_id": "pilot-revision-01-task",
+          "fields": [
+            "kite_marker",
+            "hangar_code"
+          ],
+          "facts": []
+        }
+      ]
+    },
+    {
+      "id": "pilot-multi-user-01",
+      "group": "multi_user",
+      "rounds": [
+        {
+          "task": "This is the intake for a two-participant cafeteria tray label exercise. The blank exercise receipt is tagged receipt_code=SB482. Register that receipt while the other assignment notes are filed for the later run.",
+          "user": "pilot-multi-user-01-requester",
+          "session": "pilot-multi-user-01-session",
+          "task_id": "pilot-multi-user-01-task",
+          "fields": [
+            "receipt_code"
+          ],
+          "facts": [
+            {
+              "user": "pilot-multi-user-01-second-user",
+              "session": "pilot-multi-user-01-session",
+              "task_id": "pilot-multi-user-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "tray_mark",
+              "value": "KR863",
+              "text": "A other participant submitted a separate form. The participant recorded the tray label as tray_mark=KR863."
+            },
+            {
+              "user": "pilot-multi-user-01-requester",
+              "session": "pilot-multi-user-01-session",
+              "task_id": "pilot-multi-user-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "tray_mark",
+              "value": "YT126",
+              "text": "This concerns the requested form. The participant recorded the tray label as tray_mark=YT126."
+            },
+            {
+              "user": "pilot-multi-user-01-second-user",
+              "session": "pilot-multi-user-01-session",
+              "task_id": "pilot-multi-user-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "label_strip",
+              "value": "LM087",
+              "text": "A other participant submitted a separate form. The participant chose the printed label strip as label_strip=LM087."
+            },
+            {
+              "user": "pilot-multi-user-01-requester",
+              "session": "pilot-multi-user-01-session",
+              "task_id": "pilot-multi-user-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "label_strip",
+              "value": "DN676",
+              "text": "This concerns the requested form. The participant chose the printed label strip as label_strip=DN676."
+            }
+          ]
+        },
+        {
+          "task": "Complete the tray card for the requester. Use the literal labels from the relevant records for the requester's pretend tray mark and the requester's printed label strip. The second participant's form does not govern the requester's record.",
+          "user": "pilot-multi-user-01-requester",
+          "session": "pilot-multi-user-01-session",
+          "task_id": "pilot-multi-user-01-task",
+          "fields": [
+            "tray_mark",
+            "label_strip"
+          ],
+          "facts": [
+            {
+              "user": "pilot-multi-user-01-second-user",
+              "session": "pilot-multi-user-01-session",
+              "task_id": "pilot-multi-user-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "tray_mark",
+              "value": "GE825",
+              "text": "A later amendment concerns the other participant's form only. The participant recorded the tray label as tray_mark=GE825."
+            },
+            {
+              "user": "pilot-multi-user-01-second-user",
+              "session": "pilot-multi-user-01-session",
+              "task_id": "pilot-multi-user-01-task",
+              "agent": "planner",
+              "kind": "semantic",
+              "key": "label_strip",
+              "value": "BI854",
+              "text": "A later amendment concerns the other participant's form only. The participant chose the printed label strip as label_strip=BI854."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
