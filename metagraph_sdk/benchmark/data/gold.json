@@ -1,0 +1,653 @@
+{
+  "version": "sdk03a-1.0.0",
+  "episodes": {
+    "control-01": [
+      null,
+      {
+        "active": {
+          "tray_code": "EP911",
+          "quarantine_band": "DR108"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "control-02": [
+      null,
+      {
+        "active": {
+          "platform_code": "NV214",
+          "bell_code": "EJ387"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "control-03": [
+      null,
+      {
+        "active": {
+          "poster_stamp": "YM131",
+          "proof_code": "HM019"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "control-04": [
+      null,
+      {
+        "active": {
+          "case_label": "XZ405",
+          "sensor_label": "OL209"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "recall-01": [
+      null,
+      {
+        "active": {
+          "seal_code": "IR648",
+          "bench_code": "RO895"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "recall-02": [
+      null,
+      {
+        "active": {
+          "curtain_cue": "TG257",
+          "stage_slot": "UT549"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "recall-03": [
+      null,
+      {
+        "active": {
+          "guide_marker": "QW139",
+          "briefing_code": "FR326"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "recall-04": [
+      null,
+      {
+        "active": {
+          "display_token": "JE348",
+          "holder_code": "YG030"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "update-01": [
+      null,
+      {
+        "active": {
+          "gate_code": "WN910",
+          "route_stamp": "VB524"
+        },
+        "stale": {
+          "gate_code": [
+            "CG496"
+          ],
+          "route_stamp": [
+            "RU947"
+          ]
+        },
+        "foreign": {}
+      }
+    ],
+    "update-02": [
+      null,
+      {
+        "active": {
+          "roll_code": "DO453",
+          "ink_stamp": "YT312"
+        },
+        "stale": {
+          "roll_code": [
+            "ZW005"
+          ],
+          "ink_stamp": [
+            "AE403"
+          ]
+        },
+        "foreign": {}
+      }
+    ],
+    "update-03": [
+      null,
+      {
+        "active": {
+          "berth_code": "WQ505",
+          "board_code": "ZU748"
+        },
+        "stale": {
+          "berth_code": [
+            "GR754"
+          ],
+          "board_code": [
+            "PY602"
+          ]
+        },
+        "foreign": {}
+      }
+    ],
+    "update-04": [
+      null,
+      {
+        "active": {
+          "dock_marker": "RS580",
+          "float_code": "MI813"
+        },
+        "stale": {
+          "dock_marker": [
+            "FV625"
+          ],
+          "float_code": [
+            "OK471"
+          ]
+        },
+        "foreign": {}
+      }
+    ],
+    "revision-01": [
+      null,
+      {
+        "active": {
+          "lamp_code": "YD223",
+          "switch_slot": "FW190"
+        },
+        "stale": {
+          "lamp_code": [
+            "UA156"
+          ],
+          "switch_slot": [
+            "DC231"
+          ]
+        },
+        "foreign": {}
+      },
+      {
+        "active": {
+          "lamp_code": "UA156",
+          "switch_slot": "DC231"
+        },
+        "stale": {
+          "lamp_code": [
+            "YD223"
+          ],
+          "switch_slot": [
+            "FW190"
+          ]
+        },
+        "foreign": {}
+      }
+    ],
+    "revision-02": [
+      null,
+      {
+        "active": {
+          "board_mark": "HL798",
+          "ticket_code": "EQ197"
+        },
+        "stale": {
+          "board_mark": [
+            "ZP918"
+          ],
+          "ticket_code": [
+            "AT327"
+          ]
+        },
+        "foreign": {}
+      },
+      {
+        "active": {
+          "board_mark": "ZP918",
+          "ticket_code": "AT327"
+        },
+        "stale": {
+          "board_mark": [
+            "HL798"
+          ],
+          "ticket_code": [
+            "EQ197"
+          ]
+        },
+        "foreign": {}
+      }
+    ],
+    "revision-03": [
+      null,
+      {
+        "active": {
+          "prop_label": "QW032",
+          "bin_code": "RT279"
+        },
+        "stale": {
+          "prop_label": [
+            "CM385"
+          ],
+          "bin_code": [
+            "ZI303"
+          ]
+        },
+        "foreign": {}
+      },
+      {
+        "active": {
+          "prop_label": "CM385",
+          "bin_code": "ZI303"
+        },
+        "stale": {
+          "prop_label": [
+            "QW032"
+          ],
+          "bin_code": [
+            "RT279"
+          ]
+        },
+        "foreign": {}
+      }
+    ],
+    "revision-04": [
+      null,
+      {
+        "active": {
+          "carton_code": "FV078",
+          "rack_mark": "GU385"
+        },
+        "stale": {
+          "carton_code": [
+            "XF684"
+          ],
+          "rack_mark": [
+            "GD296"
+          ]
+        },
+        "foreign": {}
+      },
+      {
+        "active": {
+          "carton_code": "XF684",
+          "rack_mark": "GD296"
+        },
+        "stale": {
+          "carton_code": [
+            "FV078"
+          ],
+          "rack_mark": [
+            "GU385"
+          ]
+        },
+        "foreign": {}
+      }
+    ],
+    "long_history-01": [
+      null,
+      {
+        "active": {
+          "crate_token": "KU125",
+          "signoff_mark": "HZ423"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "long_history-02": [
+      null,
+      {
+        "active": {
+          "shelf_stamp": "AJ075",
+          "reader_tag": "VU160"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "long_history-03": [
+      null,
+      {
+        "active": {
+          "coupon_seal": "QJ891",
+          "stall_flag": "ZK284"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "long_history-04": [
+      null,
+      {
+        "active": {
+          "trail_stamp": "GM454",
+          "boundary_flag": "NI328"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "similar_tasks-01": [
+      null,
+      {
+        "active": {
+          "projector_tag": "GC211",
+          "adapter_code": "ZO434"
+        },
+        "stale": {},
+        "foreign": {
+          "projector_tag": [
+            "GP583",
+            "UD678"
+          ],
+          "adapter_code": [
+            "TU691",
+            "LD758"
+          ]
+        }
+      }
+    ],
+    "similar_tasks-02": [
+      null,
+      {
+        "active": {
+          "stool_token": "RP029",
+          "music_stand": "YT402"
+        },
+        "stale": {},
+        "foreign": {
+          "stool_token": [
+            "BC488",
+            "TG520"
+          ],
+          "music_stand": [
+            "GP481",
+            "GG280"
+          ]
+        }
+      }
+    ],
+    "similar_tasks-03": [
+      null,
+      {
+        "active": {
+          "panel_mark": "OB647",
+          "mount_code": "HC982"
+        },
+        "stale": {},
+        "foreign": {
+          "panel_mark": [
+            "SY389",
+            "QC413"
+          ],
+          "mount_code": [
+            "FQ198",
+            "VF672"
+          ]
+        }
+      }
+    ],
+    "similar_tasks-04": [
+      null,
+      {
+        "active": {
+          "plot_token": "ZG155",
+          "sign_code": "OZ877"
+        },
+        "stale": {},
+        "foreign": {
+          "plot_token": [
+            "BF926",
+            "ZG764"
+          ],
+          "sign_code": [
+            "YF841",
+            "UG980"
+          ]
+        }
+      }
+    ],
+    "multi_user-01": [
+      null,
+      {
+        "active": {
+          "map_label": "OU439",
+          "pouch_code": "VU835"
+        },
+        "stale": {},
+        "foreign": {
+          "map_label": [
+            "GX134",
+            "UB230"
+          ],
+          "pouch_code": [
+            "JF254",
+            "NM506"
+          ]
+        }
+      }
+    ],
+    "multi_user-02": [
+      null,
+      {
+        "active": {
+          "pattern_mark": "FB570",
+          "sample_tag": "GO330"
+        },
+        "stale": {},
+        "foreign": {
+          "pattern_mark": [
+            "VA391",
+            "TC417"
+          ],
+          "sample_tag": [
+            "SR604",
+            "IZ295"
+          ]
+        }
+      }
+    ],
+    "multi_user-03": [
+      null,
+      {
+        "active": {
+          "ramp_code": "IE248",
+          "marker_code": "HS205"
+        },
+        "stale": {},
+        "foreign": {
+          "ramp_code": [
+            "QH319",
+            "GV335"
+          ],
+          "marker_code": [
+            "VE231",
+            "BT561"
+          ]
+        }
+      }
+    ],
+    "multi_user-04": [
+      null,
+      {
+        "active": {
+          "card_code": "XJ383",
+          "basket_tag": "MS230"
+        },
+        "stale": {},
+        "foreign": {
+          "card_code": [
+            "HI456",
+            "BY092"
+          ],
+          "basket_tag": [
+            "SS809",
+            "EM916"
+          ]
+        }
+      }
+    ],
+    "prior_review-01": [
+      null,
+      {
+        "active": {
+          "proof_stamp": "EV358",
+          "review_route": "TN952"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "prior_review-02": [
+      null,
+      {
+        "active": {
+          "caption_token": "FL647",
+          "signoff_code": "EB093"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "prior_review-03": [
+      null,
+      {
+        "active": {
+          "label_sample": "EU602",
+          "issue_code": "BH787"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "prior_review-04": [
+      null,
+      {
+        "active": {
+          "audit_ref": "TR336",
+          "action_queue": "IS035"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "handoff-01": [
+      null,
+      {
+        "active": {
+          "count_sheet": "CW679",
+          "dispatch_stamp": "BY896"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "handoff-02": [
+      null,
+      {
+        "active": {
+          "sorting_rule": "FR099",
+          "batch_marker": "WG167"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "handoff-03": [
+      null,
+      {
+        "active": {
+          "fold_card": "CR981",
+          "counter_mark": "ND445"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "handoff-04": [
+      null,
+      {
+        "active": {
+          "tally_form": "DJ275",
+          "release_code": "MI842"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "pilot-control-01": [
+      null,
+      {
+        "active": {
+          "box_token": "AL206",
+          "table_label": "JS200"
+        },
+        "stale": {},
+        "foreign": {}
+      }
+    ],
+    "pilot-revision-01": [
+      null,
+      {
+        "active": {
+          "kite_marker": "PG811",
+          "hangar_code": "YT945"
+        },
+        "stale": {
+          "kite_marker": [
+            "JM288"
+          ],
+          "hangar_code": [
+            "SH609"
+          ]
+        },
+        "foreign": {}
+      },
+      {
+        "active": {
+          "kite_marker": "JM288",
+          "hangar_code": "SH609"
+        },
+        "stale": {
+          "kite_marker": [
+            "PG811"
+          ],
+          "hangar_code": [
+            "YT945"
+          ]
+        },
+        "foreign": {}
+      }
+    ],
+    "pilot-multi-user-01": [
+      null,
+      {
+        "active": {
+          "tray_mark": "YT126",
+          "label_strip": "DN676"
+        },
+        "stale": {},
+        "foreign": {
+          "tray_mark": [
+            "KR863",
+            "GE825"
+          ],
+          "label_strip": [
+            "LM087",
+            "BI854"
+          ]
+        }
+      }
+    ]
+  }
+}

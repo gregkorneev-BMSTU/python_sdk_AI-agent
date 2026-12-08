@@ -73,6 +73,8 @@ class OllamaModel:
         timeout: float = 120.0,
         temperature: Optional[float] = None,
         max_tokens: int = 256,
+        seed: Optional[int] = None,
+        num_ctx: Optional[int] = None,
     ):
         if not model.strip():
             raise ValueError("Укажите имя модели Ollama")
@@ -87,11 +89,17 @@ class OllamaModel:
             raise ValueError("Температура Ollama должна быть конечным неотрицательным числом")
         if type(max_tokens) is not int or max_tokens <= 0:
             raise ValueError("Лимит токенов Ollama должен быть положительным целым числом")
+        if seed is not None and type(seed) is not int:
+            raise ValueError("Случайное зерно Ollama должно быть целым числом")
+        if num_ctx is not None and (type(num_ctx) is not int or num_ctx <= 0):
+            raise ValueError("Окно контекста Ollama должно быть положительным целым числом")
         self.model = model
         self.url = base_url.rstrip("/") + "/api/chat"
         self.timeout = timeout
         self.temperature = temperature
         self.max_tokens = max_tokens
+        self.seed = seed
+        self.num_ctx = num_ctx
 
     def complete(self, messages: Sequence[ChatMessage]) -> str:
         return self.complete_with_metadata(messages).content
@@ -100,6 +108,10 @@ class OllamaModel:
         options: dict[str, Union[int, float]] = {"num_predict": self.max_tokens}
         if self.temperature is not None:
             options["temperature"] = self.temperature
+        if self.seed is not None:
+            options["seed"] = self.seed
+        if self.num_ctx is not None:
+            options["num_ctx"] = self.num_ctx
         payload = {
             "model": self.model,
             "messages": [asdict(message) for message in messages],
