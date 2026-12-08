@@ -45,8 +45,9 @@ python3 -m venv .venv
 | Проверка | Результат |
 | --- | --- |
 | Автоматические тесты | 102 из 102 на Python 3.9.6 и 3.12.16 через `python -m unittest discover -s tests -q`. Без установленного сервиса Ollama. |
-| Чистая установка | Wheel `metagraph_agent_sdk-0.1.0-py3-none-any.whl` собран из исходников и установлен в отдельную venv. `pip check` прошёл, HTML/CSS/JS и исследовательские материалы доступны вне checkout. |
+| Чистая установка | Клон ветки из GitHub установился по README. Wheel `metagraph_agent_sdk-0.1.0-py3-none-any.whl` собран отдельно. `pip check` прошёл, HTML/CSS/JS и исследовательские материалы доступны вне checkout. |
 | CLI без Ollama | Пять сценариев: `handoff`, `recall`, `update`, `failure`, `isolation`. |
+| CLI с Ollama | `python3 -m metagraph_sdk.agents --model qwen3.5:4b --scenario handoff --temperature 0 --json`. Все три роли завершились, у Planner и Reviewer есть фактические счётчики Ollama. |
 | Браузер без Ollama | Два запуска с разными ID, повторное чтение прежнего эпизода, фильтрация Working и Episodic, две версии Semantic-факта, чтение нового факта Planner, журнал SDK, таблицы и восемь графиков. Проверены сохранение темы и адаптация на ширине 390 px. |
 | Браузер с Ollama | `qwen3.5:4b` по локальному адресу Ollama, все три этапа завершились. После перезагрузки страницы во время сессии интерфейс показал завершённый запуск. |
 | Отказы | Проверены недоступность Ollama, отказ Reviewer после сохранённых шагов и успешный явный повтор. Для отсутствующей ревизии интерфейс сообщает об отсутствии снимка, а инспектор показывает код, реально полученный от Mock API. |
@@ -63,4 +64,4 @@ python3 -m venv .venv
 
 ## Git
 
-Исходный `main` для DEMO-01 — `b8cbc02d2e368d0ac0625a97c9d7c678d9bb84f4`. Итоговый SHA публикации и merge-коммит приведены в истории PR.
+Исходный `main` для DEMO-01 — `b8cbc02d2e368d0ac0625a97c9d7c678d9bb84f4`. Код прототипа — `7ebfa18e3a2d35f937a984c54b10a55ec25d9b0e`. [PR №6](https://github.com/gregkorneev-BMSTU/python_sdk_AI-agent/pull/6) · [CI и коммиты](https://github.com/gregkorneev-BMSTU/python_sdk_AI-agent/pull/6/checks)
