@@ -1,0 +1,26 @@
+{
+  "theme": "base",
+  "deterministicIds": true,
+  "deterministicIDSeed": "metagraph-demo-01",
+  "htmlLabels": false,
+  "themeVariables": {
+    "fontFamily": "Arial, Liberation Sans, sans-serif",
+    "fontSize": "16px",
+    "background": "#ffffff",
+    "primaryColor": "#eef4fc",
+    "primaryTextColor": "#14243a",
+    "primaryBorderColor": "#5176a3",
+    "secondaryColor": "#f1f5f8",
+    "tertiaryColor": "#f8fafc",
+    "lineColor": "#53657d",
+    "textColor": "#14243a",
+    "clusterBkg": "#f7f9fc",
+    "clusterBorder": "#9baec5",
+    "noteBkgColor": "#e9f4f3",
+    "noteBorderColor": "#5c8a86",
+    "noteTextColor": "#173b39",
+    "sequenceNumberColor": "#ffffff"
+  },
+  "flowchart": {"curve": "linear", "diagramPadding": 16},
+  "sequence": {"showSequenceNumbers": true, "mirrorActors": false}
+}

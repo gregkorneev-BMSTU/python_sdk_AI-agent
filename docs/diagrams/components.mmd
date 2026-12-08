@@ -1,0 +1,37 @@
+---
+title: Компоненты демонстрационного прототипа
+---
+flowchart TB
+    Browser["«компонент»<br/>Браузер"] -->|локальный HTTP к DemoHTTPServer| Demo
+
+    subgraph Demo["Демонстрационное приложение"]
+        Web["«компонент»<br/>DemoHTTPServer"]
+        Application["«компонент»<br/>DemoApplication"]
+        CLI["«компонент»<br/>Агентный CLI"]
+        Workflow["«компонент»<br/>AgentWorkflow и AgentRole"]
+        Memory["«компонент»<br/>RunMemory"]
+        Web --> Application
+        Application --> Workflow
+        CLI --> Workflow
+        Workflow --> Memory
+    end
+
+    subgraph SDK["Разработанный Python SDK"]
+        Client["«компонент»<br/>MetagraphClient"]
+        Models["«компонент»<br/>Модели и проверка JSON"]
+        Client --> Models
+    end
+
+    Adapters["«компонент» · адаптеры ChatModel<br/>OllamaModel / MockChatModel"]
+
+    Application -->|публичные операции SDK| SDK
+    Memory -->|MemoryClient| SDK
+    Workflow -->|ChatModel| Adapters
+    Adapters -->|HTTP только в режиме Ollama| Ollama["«внешний сервис»<br/>Ollama"]
+    Client -->|OpenAPI · HTTP/JSON| Mock["«компонент»<br/>Mock-сервер"]
+    Mock -.->|будущая замена по OpenAPI| Real["«вне прототипа»<br/>Реальное хранилище"]
+
+    classDef external fill:#fff8e9,stroke:#ac7d3e,color:#593b1b
+    classDef future fill:#fff,stroke:#74859c,stroke-dasharray:5 4,color:#485a72
+    class Ollama external
+    class Real future
