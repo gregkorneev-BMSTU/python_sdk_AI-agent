@@ -1,0 +1,188 @@
+"""HTTP adapter for the fixture store."""
+
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import math
+from urllib.parse import parse_qs, unquote, urlsplit
+
+from .state import MockError, bad_request, not_found
+from .store import MockStore
+
+
+def _integer(params, name, *, default=None, required=False):
+    if name not in params:
+        if required:
+            raise bad_request(f"Missing query parameter: {name}")
+        return default
+    try:
+        value = int(params[name][-1])
+    except ValueError as exc:
+        raise bad_request(f"{name} must be an integer") from exc
+    if value < 0:
+        raise bad_request(f"{name} must be nonnegative")
+    return value
+
+
+def _boolean(params, name, *, default):
+    if name not in params:
+        return default
+    value = params[name][-1].lower()
+    if value not in ("true", "false"):
+        raise bad_request(f"{name} must be true or false")
+    return value == "true"
+
+
+def _invalid_constant(value):
+    raise ValueError(f"{value} is not valid JSON")
+
+
+def _finite_float(value):
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError(f"{value} is outside the mock's supported numeric range")
+    return number
+
+
+class MockHTTPServer(ThreadingHTTPServer):
+    request_queue_size = 64
+
+    def __init__(self, host, port, store):
+        super().__init__((host, port), MockRequestHandler)
+        self.store = store
+
+
+class MockRequestHandler(BaseHTTPRequestHandler):
+    server_version = "MetagraphMock/1.0"
+
+    def do_GET(self):
+        self._handle()
+
+    def do_POST(self):
+        self._handle()
+
+    def do_PATCH(self):
+        self._handle()
+
+    def log_message(self, format, *args):
+        return
+
+    def _read_json(self):
+        length = self.headers.get("Content-Length")
+        try:
+            length = int(length) if length is not None else 0
+            if length <= 0:
+                raise bad_request("Expected a JSON request body")
+            body = json.loads(
+                self.rfile.read(length).decode("utf-8"),
+                parse_constant=_invalid_constant, parse_float=_finite_float,
+            )
+        except (ValueError, UnicodeError) as exc:
+            raise bad_request("Malformed JSON request body") from exc
+        if not isinstance(body, dict):
+            raise bad_request("Expected a JSON object")
+        return body
+
+    def _handle(self):
+        try:
+            url = urlsplit(self.path)
+        except ValueError:
+            self._send_json(HTTPStatus.BAD_REQUEST, {"message": "Invalid URL"})
+            return
+        path = [unquote(segment) for segment in url.path.strip("/").split("/")]
+        params = parse_qs(url.query, keep_blank_values=True)
+        try:
+            payload = self._read_json() if self.command in ("POST", "PATCH") else {}
+            store = self.server.store
+            with store.lock:
+                status, result = self._dispatch(path, params, payload)
+                response = json.dumps(result, ensure_ascii=False).encode("utf-8")
+        except MockError as exc:
+            self._send_json(exc.status, {"message": str(exc)})
+        else:
+            self._send(status, response)
+
+    def _send_json(self, status, result):
+        self._send(status, json.dumps(result, ensure_ascii=False).encode("utf-8"))
+
+    def _send(self, status, body):
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            return
+
+    def _dispatch(self, path, params, payload):
+        store = self.server.store
+        if self.command == "GET" and path == ["health"]:
+            return HTTPStatus.OK, {
+                "status": "Healthy", "headRevision": store.head["revision"], "engine": "InMemoryMock",
+            }
+        if path[:2] != ["api", "v1"]:
+            raise not_found("Unknown route")
+        segments = path[2:]
+        if self.command == "GET":
+            return HTTPStatus.OK, self._get(segments, params)
+        if self.command == "POST":
+            return self._post(segments, payload)
+        if self.command == "PATCH" and len(segments) == 2 and segments[0] == "elements":
+            return HTTPStatus.OK, store.update_element(segments[1], payload)
+        raise not_found("Unknown route")
+
+    def _get(self, segments, params):
+        store = self.server.store
+        if segments == ["revisions", "head"]:
+            return store.head
+        if len(segments) == 2 and segments[0] == "elements":
+            return store.get_element(
+                segments[1], revision=_integer(params, "revision"),
+                children=_boolean(params, "includeChildren", default=True),
+                links=_boolean(params, "includeLinks", default=False),
+            )
+        if len(segments) == 3 and segments[0] == "elements" and segments[2] == "subgraph":
+            return store.get_subgraph(
+                segments[1], revision=_integer(params, "revision"),
+                depth=_integer(params, "maxDepth", default=2),
+                containment=_boolean(params, "followContainment", default=True),
+                edges=_boolean(params, "followEdges", default=True),
+            )
+        if len(segments) == 3 and segments[:2] == ["history", "elements"]:
+            return store.get_history(
+                segments[2], _integer(params, "fromRevision"), _integer(params, "toRevision"),
+            )
+        if segments == ["events", "stream"]:
+            return store.events_since(
+                _integer(params, "sinceRevision", required=True), params.get("eventTypes", []),
+            )
+        raise not_found("Unknown route")
+
+    def _post(self, segments, payload):
+        store = self.server.store
+        routes = {
+            ("elements",): (HTTPStatus.CREATED, store.create_element),
+            ("multidimensional", "keys", "intern"): (HTTPStatus.OK, store.intern_key),
+            ("multidimensional", "slice"): (HTTPStatus.OK, store.slice),
+            ("links",): (HTTPStatus.OK, store.mutate_link),
+            ("query", "structured"): (HTTPStatus.OK, store.query),
+            ("memory", "items"): (HTTPStatus.OK, store.put_memory),
+            ("memory", "search"): (HTTPStatus.OK, store.search_memory),
+            ("proposals",): (HTTPStatus.CREATED, store.create_proposal),
+        }
+        route = routes.get(tuple(segments))
+        if route is not None:
+            status, operation = route
+            return status, operation(payload)
+        if len(segments) == 3 and segments[0] == "proposals" and segments[2] == "decision":
+            return HTTPStatus.OK, store.decide_proposal(segments[1], payload)
+        raise not_found("Unknown route")
+
+
+def make_server(host="127.0.0.1", port=5080, *, seed=False):
+    """Build the mock HTTP server. Port 0 asks the OS for a free port."""
+    store = MockStore()
+    if seed:
+        store.seed()
+    return MockHTTPServer(host, port, store)
