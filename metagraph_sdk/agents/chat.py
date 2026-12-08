@@ -75,6 +75,7 @@ class OllamaModel:
         max_tokens: int = 256,
         seed: Optional[int] = None,
         num_ctx: Optional[int] = None,
+        response_format: Optional[dict[str, object]] = None,
     ):
         if not model.strip():
             raise ValueError("Укажите имя модели Ollama")
@@ -100,6 +101,7 @@ class OllamaModel:
         self.max_tokens = max_tokens
         self.seed = seed
         self.num_ctx = num_ctx
+        self.response_format = response_format
 
     def complete(self, messages: Sequence[ChatMessage]) -> str:
         return self.complete_with_metadata(messages).content
@@ -119,6 +121,8 @@ class OllamaModel:
             "think": False,
             "options": options,
         }
+        if self.response_format is not None:
+            payload["format"] = self.response_format
         request = Request(
             self.url,
             data=json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8"),

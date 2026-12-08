@@ -26,6 +26,12 @@ _FORMAT = 1
 _STRATEGIES = ("A", "B", "C")
 _DEFAULT_MODEL_URL = "http://127.0.0.1:11434"
 _PILOT_PREFIX = "pilot-"
+_FACT_RESPONSE_FORMAT = {
+    "type": "object",
+    "properties": {"facts": {"type": "object", "additionalProperties": {"type": "string"}}},
+    "required": ["facts"],
+    "additionalProperties": False,
+}
 
 
 def _positive_int(value: str) -> int:
@@ -92,6 +98,7 @@ def _resolve_config(args, episodes):
         "temperature": args.temperature,
         "timeout_seconds": args.timeout,
         "ollama_url": _local_url(args.ollama_url) if model != "deterministic" else None,
+        "response_format": _FACT_RESPONSE_FORMAT if model != "deterministic" else None,
     }
 
 
@@ -213,6 +220,7 @@ def _make_model(config: dict, seed: int):
         config["model"], config["ollama_url"],
         timeout=config["timeout_seconds"], temperature=config["temperature"],
         max_tokens=config["max_tokens"], seed=seed, num_ctx=config["num_ctx"],
+        response_format=config["response_format"],
     )
 
 
@@ -283,7 +291,7 @@ def _run(args, episodes: list, gold: dict, dataset: dict) -> tuple[Path, dict]:
         if pending and config["model"] != "deterministic":
             # Keep warm-up outside run measurements. A resumed invocation also starts warm.
             model = _make_model(config, _case_seed(config["seed"], "warmup", 0))
-            model.complete((ChatMessage("user", "Ответь одним словом: готов."),))
+            model.complete((ChatMessage("user", 'Верни JSON с пустым объектом: {"facts":{}}.'),))
         for episode_id, repeat, strategy, case_seed, position in pending:
             episode = by_id[episode_id]
             measured = run_episode(
