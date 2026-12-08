@@ -6,6 +6,9 @@ from http import HTTPStatus
 import json
 
 
+MAX_UINT64 = (1 << 64) - 1
+
+
 class MockError(Exception):
     def __init__(self, status, message):
         super().__init__(message)
@@ -49,8 +52,18 @@ def nonnegative_int(data, name, *, default=None, required=False):
     return value
 
 
+def validate_uint64(value, name):
+    if value is not None and not 0 <= value <= MAX_UINT64:
+        raise bad_request(f"{name} must be a uint64")
+    return value
+
+
+def revision_field(data, name="revision", *, required=False):
+    return validate_uint64(field_value(data, name, int, required=required), name)
+
+
 def canonical_json(value):
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
 LITERAL_TYPES = {

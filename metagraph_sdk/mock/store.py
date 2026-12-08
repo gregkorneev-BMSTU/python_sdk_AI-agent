@@ -14,6 +14,7 @@ from .state import (
     field_value,
     nonnegative_int,
     not_found,
+    revision_field,
     string_list,
     typed_fields,
     typed_pairs,
@@ -137,6 +138,8 @@ class MockStore:
         element = tx.state.elements[element_id]
         assignments = typed_fields(payload, "setAttributes")
         removals = string_list(payload, "removeAttributes")
+        if element["kind"] in ("Pair", "Key") and (assignments or removals):
+            raise bad_request(f"Attributes of interned {element['kind']} elements are immutable")
         previous = deepcopy(element["attributes"])
         element["attributes"].update(assignments)
         for attribute in removals:
@@ -246,7 +249,7 @@ class MockStore:
         return {"keyId": key.id, "pairIds": list(key.pair_ids), "revision": tx.state.revision}
 
     def slice(self, payload):
-        state = self.snapshot(nonnegative_int(payload, "revision"))
+        state = self.snapshot(revision_field(payload))
         required = {canonical_json(pair) for pair in typed_pairs(payload, "mustContainPairs")}
         member = field_value(payload, "containsGepId", str)
         matches = [
@@ -257,7 +260,7 @@ class MockStore:
         return {"revision": state.revision, "matches": matches}
 
     def query(self, payload):
-        return execute_query(self.snapshot(nonnegative_int(payload, "revision")), payload)
+        return execute_query(self.snapshot(revision_field(payload)), payload)
 
     @staticmethod
     def _scope(payload):
@@ -327,7 +330,7 @@ class MockStore:
     def search_memory(self, payload):
         scope = self._scope(payload)
         kind = self._memory_kind(payload)
-        state = self.snapshot(nonnegative_int(payload, "revision"))
+        state = self.snapshot(revision_field(payload))
         text = field_value(payload, "queryText", str, default="").casefold()
         tags = set(string_list(payload, "tags"))
         limit = nonnegative_int(payload, "limit", default=20)
@@ -343,7 +346,7 @@ class MockStore:
     def create_proposal(self, payload):
         author = field_value(payload, "agentId", str, required=True)
         reason = field_value(payload, "reason", str, required=True)
-        base = nonnegative_int(payload, "baseRevision", required=True)
+        base = revision_field(payload, "baseRevision", required=True)
         operations = field_value(payload, "operations", list, required=True)
         if not operations:
             raise bad_request("operations must contain at least one operation")
