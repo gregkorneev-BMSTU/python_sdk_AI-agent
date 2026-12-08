@@ -1,8 +1,11 @@
 import json
+import socket
 import threading
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
+from io import StringIO
+from unittest.mock import patch
 
 from metagraph_sdk import (
     APIError,
@@ -17,6 +20,7 @@ from metagraph_sdk import (
     TypedLiteral,
 )
 from metagraph_sdk.agents import AgentWorkflow
+from metagraph_sdk.agents import __main__ as demo
 from metagraph_sdk.mock import make_server
 
 
@@ -32,6 +36,12 @@ def running_mock(*, seed=False):
             thread.join()
 
 
+def unused_storage_url():
+    with socket.socket() as endpoint:
+        endpoint.bind(("127.0.0.1", 0))
+        return f"http://127.0.0.1:{endpoint.getsockname()[1]}"
+
+
 class RecordingModel:
     def __init__(self):
         self.calls = []
@@ -40,6 +50,37 @@ class RecordingModel:
     def complete(self, messages):
         self.calls.append(json.loads(messages[-1].content))
         return self.replies[len(self.calls) - 1]
+
+
+class DemoIntegrationTests(unittest.TestCase):
+    def test_demo_starts_temporary_storage_when_default_connection_is_refused(self):
+        output, errors = StringIO(), StringIO()
+        url = unused_storage_url()
+        with patch.object(demo, "_DEFAULT_STORAGE_URL", url):
+            with redirect_stdout(output), redirect_stderr(errors):
+                self.assertEqual(demo.main([]), 0)
+
+        self.assertIn("Запущено временное хранилище", errors.getvalue())
+        self.assertIn("Требование из памяти", output.getvalue())
+        self.assertIn("Проверка (reviewer,", output.getvalue())
+
+    def test_demo_reuses_running_default_storage(self):
+        with running_mock() as client:
+            with patch.object(demo, "_DEFAULT_STORAGE_URL", client.base_url), redirect_stdout(StringIO()):
+                self.assertEqual(demo.main([]), 0)
+
+            scope = MemoryScope("reviewer", "demo-user", "demo-session", "demo-task")
+            reviews = client.search_memory(scope, memory_kind=MemoryKind.EPISODIC)
+            self.assertEqual(len(reviews), 1)
+
+    def test_demo_keeps_unavailable_explicit_storage_as_an_error(self):
+        errors = StringIO()
+        url = unused_storage_url()
+        with patch.object(demo, "make_server") as start_mock, redirect_stderr(errors):
+            self.assertEqual(demo.main(["--storage-url", url]), 1)
+
+        start_mock.assert_not_called()
+        self.assertIn("/api/v1/memory/search", errors.getvalue())
 
 
 class MemoryIntegrationTests(unittest.TestCase):
