@@ -93,6 +93,26 @@ print(items[0].content)
 - Мок копирует состояние при каждой записи и сканирует данные при поиске. Это позволяет проверять запросы и историю на небольших фикстурах.
 - События возвращаются JSON-пакетом с указанной ревизии включительно. При повторном опросе с той же ревизии можно убрать дубликаты по `eventId`.
 
+## Исследовательский стенд A/B/C
+
+Без Ollama можно запустить три пилотных эпизода с детерминированной моделью или выбрать конкретный сценарий.
+
+```bash
+python3 -m metagraph_sdk.benchmark --smoke --output benchmark-results/smoke
+python3 -m metagraph_sdk.benchmark --episode recall-01 --strategy B --seed 42 \
+  --repeats 2 --output benchmark-results/recall-b
+```
+
+Для ручного пилота используется уже установленная модель Ollama. Флаг `--pilot` выбирает отдельные эпизоды. Стратегия `all` по умолчанию запускает A, B и C последовательно.
+
+```bash
+python3 -m metagraph_sdk.benchmark --pilot --model qwen3.5:4b \
+  --output benchmark-results/pilot
+python3 -m metagraph_sdk.benchmark --recompute --output benchmark-results/pilot
+```
+
+`manifest.json` хранит настройки и версии. `results.jsonl` содержит сырые наблюдения и пополняется после каждого независимого запуска. Та же команда с тем же каталогом продолжает прерванный эксперимент. `summary.json` можно заново вывести из журнала без вызовов модели. Методика, рекомендуемые параметры и ограничения описаны в исследовательском плане. [План исследования](docs/RESEARCH_PLAN.md) · [Отчёт SDK-03A](docs/reports/SDK-03A.md)
+
 ## Проверки
 
 ```bash
