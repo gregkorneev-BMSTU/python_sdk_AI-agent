@@ -1,7 +1,9 @@
 """Small structured-query evaluator for fixture graphs."""
 
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, DecimalException, InvalidOperation
+import math
 import operator
+from statistics import mean
 
 from .state import bad_request, canonical_json, field_value, nonnegative_int, string_list, typed_literal
 
@@ -140,14 +142,26 @@ def _aggregate(function, values):
     numbers = [value for value in values if type(value) in (int, float, Decimal)]
     if not numbers:
         return None
-    if any(isinstance(value, Decimal) for value in numbers):
-        numbers = [Decimal(str(value)) for value in numbers]
-    if function == "min":
-        return min(numbers)
-    if function == "max":
-        return max(numbers)
-    total = sum(numbers)
-    return total / len(numbers) if function == "avg" else total
+    try:
+        if any(isinstance(value, Decimal) for value in numbers):
+            numbers = [Decimal(str(value)) for value in numbers]
+        if function == "min":
+            result = min(numbers)
+        elif function == "max":
+            result = max(numbers)
+        elif function == "avg":
+            if isinstance(numbers[0], Decimal):
+                result = sum(numbers) / len(numbers)
+            else:
+                result = float(mean(numbers))
+        else:
+            result = sum(numbers)
+    except (DecimalException, OverflowError) as exc:
+        raise bad_request(f"Aggregate {function} cannot produce a finite result") from exc
+    if ((isinstance(result, Decimal) and not result.is_finite())
+            or (isinstance(result, float) and not math.isfinite(result))):
+        raise bad_request(f"Aggregate {function} cannot produce a finite result")
+    return result
 
 
 def _row_value(value):

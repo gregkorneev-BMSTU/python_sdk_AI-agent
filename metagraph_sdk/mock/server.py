@@ -6,11 +6,11 @@ import json
 import math
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from .state import MockError, bad_request, not_found
+from .state import MockError, bad_request, not_found, validate_uint64
 from .store import MockStore
 
 
-def _integer(params, name, *, default=None, required=False):
+def _integer(params, name, *, default=None, required=False, uint64=False):
     if name not in params:
         if required:
             raise bad_request(f"Missing query parameter: {name}")
@@ -19,6 +19,8 @@ def _integer(params, name, *, default=None, required=False):
         value = int(params[name][-1])
     except ValueError as exc:
         raise bad_request(f"{name} must be an integer") from exc
+    if uint64:
+        return validate_uint64(value, name)
     if value < 0:
         raise bad_request(f"{name} must be nonnegative")
     return value
@@ -42,6 +44,22 @@ def _finite_float(value):
     if not math.isfinite(number):
         raise ValueError(f"{value} is outside the mock's supported numeric range")
     return number
+
+
+def _validate_unicode(value):
+    if isinstance(value, str):
+        value.encode("utf-8")
+    elif isinstance(value, list):
+        for item in value:
+            _validate_unicode(item)
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            key.encode("utf-8")
+            _validate_unicode(item)
+
+
+def _encode_json(result):
+    return json.dumps(result, ensure_ascii=False, allow_nan=False).encode("utf-8")
 
 
 class MockHTTPServer(ThreadingHTTPServer):
@@ -77,7 +95,8 @@ class MockRequestHandler(BaseHTTPRequestHandler):
                 self.rfile.read(length).decode("utf-8"),
                 parse_constant=_invalid_constant, parse_float=_finite_float,
             )
-        except (ValueError, UnicodeError) as exc:
+            _validate_unicode(body)
+        except (ValueError, RecursionError) as exc:
             raise bad_request("Malformed JSON request body") from exc
         if not isinstance(body, dict):
             raise bad_request("Expected a JSON object")
@@ -96,14 +115,17 @@ class MockRequestHandler(BaseHTTPRequestHandler):
             store = self.server.store
             with store.lock:
                 status, result = self._dispatch(path, params, payload)
-                response = json.dumps(result, ensure_ascii=False).encode("utf-8")
+                try:
+                    response = _encode_json(result)
+                except (TypeError, ValueError, RecursionError) as exc:
+                    raise MockError(HTTPStatus.INTERNAL_SERVER_ERROR, "Response cannot be encoded as JSON") from exc
         except MockError as exc:
             self._send_json(exc.status, {"message": str(exc)})
         else:
             self._send(status, response)
 
     def _send_json(self, status, result):
-        self._send(status, json.dumps(result, ensure_ascii=False).encode("utf-8"))
+        self._send(status, _encode_json(result))
 
     def _send(self, status, body):
         self.send_response(status)
@@ -138,24 +160,26 @@ class MockRequestHandler(BaseHTTPRequestHandler):
             return store.head
         if len(segments) == 2 and segments[0] == "elements":
             return store.get_element(
-                segments[1], revision=_integer(params, "revision"),
+                segments[1], revision=_integer(params, "revision", uint64=True),
                 children=_boolean(params, "includeChildren", default=True),
                 links=_boolean(params, "includeLinks", default=False),
             )
         if len(segments) == 3 and segments[0] == "elements" and segments[2] == "subgraph":
             return store.get_subgraph(
-                segments[1], revision=_integer(params, "revision"),
+                segments[1], revision=_integer(params, "revision", uint64=True),
                 depth=_integer(params, "maxDepth", default=2),
                 containment=_boolean(params, "followContainment", default=True),
                 edges=_boolean(params, "followEdges", default=True),
             )
         if len(segments) == 3 and segments[:2] == ["history", "elements"]:
             return store.get_history(
-                segments[2], _integer(params, "fromRevision"), _integer(params, "toRevision"),
+                segments[2],
+                _integer(params, "fromRevision", uint64=True),
+                _integer(params, "toRevision", uint64=True),
             )
         if segments == ["events", "stream"]:
             return store.events_since(
-                _integer(params, "sinceRevision", required=True), params.get("eventTypes", []),
+                _integer(params, "sinceRevision", required=True, uint64=True), params.get("eventTypes", []),
             )
         raise not_found("Unknown route")
 

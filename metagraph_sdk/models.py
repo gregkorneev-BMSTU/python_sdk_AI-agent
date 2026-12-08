@@ -3,7 +3,7 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Literal, Optional
+from typing import Any, Literal, Optional, Union
 
 
 JsonObject = dict[str, Any]
@@ -12,6 +12,10 @@ DataType = Literal[
     "dateTime", "date", "time", "duration", "guid", "gepRef",
 ]
 OperationType = Literal["CreateElement", "UpdateElement", "MutateLink", "InternKey"]
+
+
+def _is_uint64(value: object) -> bool:
+    return type(value) is int and 0 <= value < 2**64
 
 
 @dataclass(frozen=True)
@@ -84,8 +88,8 @@ class MemoryScope:
         agent_id = data["agentId"]
         user_id, session_id, task_id = (data.get(key) for key in ("userId", "sessionId", "taskId"))
         if not isinstance(agent_id, str) or any(
-            value is not None and not isinstance(value, str)
-            for value in (user_id, session_id, task_id)
+            key in data and not isinstance(data[key], str)
+            for key in ("userId", "sessionId", "taskId")
         ):
             raise TypeError("memory scope identifiers must be strings")
         return cls(agent_id, user_id, session_id, task_id)
@@ -93,12 +97,12 @@ class MemoryScope:
 
 @dataclass(frozen=True)
 class MemoryItem:
-    """A memory entry returned at a specific storage revision."""
+    """A memory entry, with known kinds as enum members and other kinds as strings."""
 
     id: str
     key_id: str
     scope: MemoryScope
-    memory_kind: MemoryKind
+    memory_kind: Union[MemoryKind, str]
     content: str
     revision: int
     created_at_utc: str
@@ -111,24 +115,31 @@ class MemoryItem:
         item_id, key_id, content, created_at = (
             data[key] for key in ("id", "keyId", "content", "createdAtUtc")
         )
-        scope, revision = data["scope"], data["revision"]
+        scope, revision, kind = data["scope"], data["revision"], data["memoryKind"]
         tags = data.get("tags", [])
         source, author = data.get("source"), data.get("author")
         if not all(isinstance(value, str) for value in (item_id, key_id, content, created_at)):
             raise TypeError("memory item IDs, content and timestamp must be strings")
         if not isinstance(scope, Mapping):
             raise TypeError("memory scope must be an object")
-        if type(revision) is not int or not 0 <= revision < 2**64:
+        if not _is_uint64(revision):
             raise ValueError("memory revision must be an unsigned 64-bit integer")
         if not isinstance(tags, list) or not all(isinstance(tag, str) for tag in tags):
             raise TypeError("memory tags must be an array of strings")
-        if any(value is not None and not isinstance(value, str) for value in (source, author)):
+        if any(key in data and not isinstance(data[key], str) for key in ("source", "author")):
             raise TypeError("memory source and author must be strings")
+        if not isinstance(kind, str):
+            raise TypeError("memory kind must be a string")
+        try:
+            kind = MemoryKind(kind)
+        except ValueError:
+            # The response schema permits strings beyond the request enum.
+            pass
         return cls(
             id=item_id,
             key_id=key_id,
             scope=MemoryScope.from_dict(scope),
-            memory_kind=MemoryKind(data["memoryKind"]),
+            memory_kind=kind,
             content=content,
             revision=revision,
             created_at_utc=created_at,

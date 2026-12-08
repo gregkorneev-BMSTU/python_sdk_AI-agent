@@ -1,13 +1,15 @@
 """Synchronous HTTP client for the OpenAPI 3.1 storage contract."""
 
 import json
+import math
 from collections.abc import Mapping, Sequence
 from http.client import HTTPException
-from typing import Any, Optional, Union
+from typing import Any, NoReturn, Optional, Union
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
+from . import _response
 from .models import (
     AxisValuePair,
     JsonObject,
@@ -84,11 +86,43 @@ def _string_list(values: Optional[Sequence[str]]) -> Optional[list[str]]:
     return None if values is None else list(values)
 
 
+def _reject_json_constant(value: str) -> NoReturn:
+    raise ValueError(f"{value} is not valid JSON")
+
+
+def _finite_json_float(value: str) -> float:
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("JSON number is outside the SDK's finite float range")
+    return number
+
+
+def _check_json_strings(value: object) -> None:
+    if isinstance(value, str):
+        value.encode("utf-8")
+    elif isinstance(value, list):
+        for item in value:
+            _check_json_strings(item)
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            _check_json_strings(key)
+            _check_json_strings(item)
+
+
+def _decode_json(raw: bytes) -> Any:
+    text = raw.decode("utf-8-sig")
+    value = json.loads(text, parse_constant=_reject_json_constant, parse_float=_finite_json_float)
+    if "\\u" in text:
+        # The JSON parser accepts escaped lone surrogates, which are not Unicode scalars.
+        _check_json_strings(value)
+    return value
+
+
 def _memory_item(value: JsonObject, path: str) -> MemoryItem:
     try:
         return MemoryItem.from_dict(value)
     except (KeyError, TypeError, ValueError) as error:
-        raise ProtocolError(f"POST {path} returned an invalid memory item") from error
+        raise ProtocolError(f"POST {path} returned an invalid memory item: {error}") from error
 
 
 class MetagraphClient:
@@ -108,10 +142,10 @@ class MetagraphClient:
         method: str,
         path: str,
         *,
+        response_schema: _response.Validator,
         query: Optional[JsonObject] = None,
         body: Optional[JsonObject] = None,
         status: int = 200,
-        many: bool = False,
     ) -> Any:
         url = self.base_url + path
         if query:
@@ -139,8 +173,8 @@ class MetagraphClient:
                 except (OSError, HTTPException):
                     raw = b""
             try:
-                detail = json.loads(raw)
-            except (UnicodeDecodeError, json.JSONDecodeError):
+                detail = _decode_json(raw)
+            except (ValueError, RecursionError):
                 detail = raw.decode("utf-8", errors="replace")
             exception_type = {404: NotFoundError, 409: ConflictError}.get(error.code, APIError)
             raise exception_type(error.code, method, path, detail) from error
@@ -150,21 +184,20 @@ class MetagraphClient:
         if status_code != status:
             raise ProtocolError(f"{method} {path} returned HTTP {status_code}, expected {status}")
         try:
-            result = json.loads(raw)
-        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            result = _decode_json(raw)
+        except (ValueError, RecursionError) as error:
             raise ProtocolError(f"{method} {path} returned invalid JSON") from error
-        if many:
-            if not isinstance(result, list) or not all(isinstance(item, dict) for item in result):
-                raise ProtocolError(f"{method} {path} must return a JSON array of objects")
-        elif not isinstance(result, dict):
-            raise ProtocolError(f"{method} {path} must return a JSON object")
+        try:
+            response_schema(result, "response")
+        except ValueError as error:
+            raise ProtocolError(f"{method} {path} returned an invalid response: {error}") from error
         return result
 
     def get_health(self) -> JsonObject:
-        return self._request("GET", "/health")
+        return self._request("GET", "/health", response_schema=_response.HEALTH)
 
     def get_head_revision(self) -> JsonObject:
-        return self._request("GET", f"{_API}/revisions/head")
+        return self._request("GET", f"{_API}/revisions/head", response_schema=_response.REVISION)
 
     def create_element(
         self,
@@ -182,7 +215,9 @@ class MetagraphClient:
             author=author,
             comment=comment,
         )
-        return self._request("POST", f"{_API}/elements", body=body, status=201)
+        return self._request(
+            "POST", f"{_API}/elements", response_schema=_response.ELEMENT_MUTATION, body=body, status=201,
+        )
 
     def get_element(
         self,
@@ -194,7 +229,9 @@ class MetagraphClient:
     ) -> JsonObject:
         id_segment = quote(str(element_id), safe="")
         query = _defined(revision=revision, includeChildren=include_children, includeLinks=include_links)
-        return self._request("GET", f"{_API}/elements/{id_segment}", query=query)
+        return self._request(
+            "GET", f"{_API}/elements/{id_segment}", response_schema=_response.ELEMENT, query=query,
+        )
 
     def update_element(
         self,
@@ -216,7 +253,9 @@ class MetagraphClient:
             author=author,
             comment=comment,
         )
-        return self._request("PATCH", f"{_API}/elements/{id_segment}", body=body)
+        return self._request(
+            "PATCH", f"{_API}/elements/{id_segment}", response_schema=_response.ELEMENT_MUTATION, body=body,
+        )
 
     def get_subgraph(
         self,
@@ -234,13 +273,17 @@ class MetagraphClient:
             followContainment=follow_containment,
             followEdges=follow_edges,
         )
-        return self._request("GET", f"{_API}/elements/{id_segment}/subgraph", query=query)
+        return self._request(
+            "GET", f"{_API}/elements/{id_segment}/subgraph", response_schema=_response.SUBGRAPH, query=query,
+        )
 
     def intern_key(
         self, pairs: Sequence[PairInput], *, attach_values: Optional[Sequence[str]] = None,
     ) -> JsonObject:
         body = _defined(pairs=_wire_objects(pairs), attachValues=_string_list(attach_values))
-        return self._request("POST", f"{_API}/multidimensional/keys/intern", body=body)
+        return self._request(
+            "POST", f"{_API}/multidimensional/keys/intern", response_schema=_response.INTERN_KEY, body=body,
+        )
 
     def query_slice(
         self,
@@ -254,7 +297,9 @@ class MetagraphClient:
             containsGepId=contains_gep_id,
             revision=revision,
         )
-        return self._request("POST", f"{_API}/multidimensional/slice", body=body)
+        return self._request(
+            "POST", f"{_API}/multidimensional/slice", response_schema=_response.SLICE, body=body,
+        )
 
     def mutate_link(
         self,
@@ -276,7 +321,7 @@ class MetagraphClient:
             targetPort=target_port,
             author=author,
         )
-        return self._request("POST", f"{_API}/links", body=body)
+        return self._request("POST", f"{_API}/links", response_schema=_response.ELEMENT_MUTATION, body=body)
 
     def execute_structured_query(
         self,
@@ -305,7 +350,9 @@ class MetagraphClient:
             take=take,
             revision=revision,
         )
-        return self._request("POST", f"{_API}/query/structured", body=body)
+        return self._request(
+            "POST", f"{_API}/query/structured", response_schema=_response.STRUCTURED_QUERY, body=body,
+        )
 
     def get_element_history(
         self,
@@ -316,7 +363,9 @@ class MetagraphClient:
     ) -> JsonObject:
         id_segment = quote(str(element_id), safe="")
         query = _defined(fromRevision=from_revision, toRevision=to_revision)
-        return self._request("GET", f"{_API}/history/elements/{id_segment}", query=query)
+        return self._request(
+            "GET", f"{_API}/history/elements/{id_segment}", response_schema=_response.HISTORY, query=query,
+        )
 
     def put_memory(
         self,
@@ -341,7 +390,8 @@ class MetagraphClient:
             source=source,
             author=author,
         )
-        return _memory_item(self._request("POST", path, body=body), path)
+        result = self._request("POST", path, response_schema=_response.OBJECT, body=body)
+        return _memory_item(result, path)
 
     def search_memory(
         self,
@@ -362,7 +412,7 @@ class MetagraphClient:
             limit=limit,
             revision=revision,
         )
-        items = self._request("POST", path, body=body, many=True)
+        items = self._request("POST", path, response_schema=_response.OBJECTS, body=body)
         return [_memory_item(item, path) for item in items]
 
     def create_proposal(
@@ -381,18 +431,22 @@ class MetagraphClient:
             operations=_wire_objects(operations),
             sessionId=session_id,
         )
-        return self._request("POST", f"{_API}/proposals", body=body, status=201)
+        return self._request(
+            "POST", f"{_API}/proposals", response_schema=_response.PROPOSAL, body=body, status=201,
+        )
 
     def decide_proposal(
         self, proposal_id: str, *, approve: bool, reviewer: str, comment: Optional[str] = None,
     ) -> JsonObject:
         id_segment = quote(proposal_id, safe="")
         body = _defined(approve=approve, reviewer=reviewer, comment=comment)
-        return self._request("POST", f"{_API}/proposals/{id_segment}/decision", body=body)
+        return self._request(
+            "POST", f"{_API}/proposals/{id_segment}/decision", response_schema=_response.PROPOSAL, body=body,
+        )
 
     def get_events(
         self, since_revision: int, *, event_types: Optional[Sequence[str]] = None,
     ) -> list[JsonObject]:
         """Poll the events endpoint using its documented JSON batch response."""
         query = _defined(sinceRevision=since_revision, eventTypes=_string_list(event_types))
-        return self._request("GET", f"{_API}/events/stream", query=query, many=True)
+        return self._request("GET", f"{_API}/events/stream", response_schema=_response.EVENTS, query=query)
