@@ -1,0 +1,39 @@
+---
+title: Последовательность агентного сценария
+---
+sequenceDiagram
+    autonumber
+    actor U as Оператор
+    participant D as Веб-приложение
+    participant W as AgentWorkflow
+    participant M as RunMemory
+    participant L as ChatModel
+
+    U->>D: POST /api/runs с задачей, режимом и координатой
+    D-->>U: HTTP 202 и идентификатор заявки
+    D-)W: run(prompt, user_id, session_id, task_id) в фоновом потоке
+    W->>W: Новый UUID запуска
+    W->>M: recall(planner, Semantic)
+    M-->>W: Факты в координате Planner
+    W->>M: write(workflow, Working, started)
+    W->>L: Planner — задача и справочные факты
+    L-->>W: План
+    W->>M: write(planner, Working, план)
+    M-->>W: ID и ревизия плана
+    W->>M: handoff(planner, запись плана)
+    M-->>W: Точный план по ID и ревизии
+    W->>W: Executor — подсчёт по синтетическим задачам
+    W->>M: write(executor, Working, результат)
+    M-->>W: ID и ревизия результата
+    W->>M: handoff для вывода Planner и Executor
+    M-->>W: План и результат на сохранённых ревизиях
+    W->>M: recall(reviewer, Episodic)
+    M-->>W: Предыдущие проверки в координате Reviewer
+    W->>L: Reviewer — задача, план, результат и прошлые проверки
+    L-->>W: Проверка
+    W->>M: write(reviewer, Episodic, проверка)
+    W->>M: write(workflow, Working, outputs_saved)
+    W->>M: write(workflow, Episodic, succeeded)
+    W-->>D: WorkflowResult с записями и ссылками на контекст
+    U->>D: GET /api/runs/{id} при опросе статуса
+    D-->>U: Статусы и результаты Planner, Executor и Reviewer

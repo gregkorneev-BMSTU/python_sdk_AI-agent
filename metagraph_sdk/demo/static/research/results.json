@@ -1,0 +1,91 @@
+{
+  "status": "published",
+  "main": {
+    "model": "qwen3.5:4b",
+    "episodes": 36,
+    "repeats": 3,
+    "runs": 324,
+    "strategies": {
+      "A": {
+        "recall": 0.16666666666666666,
+        "precision": 0.1782178217821782,
+        "runs": 108,
+        "successful_runs": 92,
+        "errors": 16,
+        "input_tokens": 80582,
+        "output_tokens": 6409,
+        "median_round_ms": 714.547521
+      },
+      "B": {
+        "recall": 1.0,
+        "precision": 1.0,
+        "runs": 108,
+        "successful_runs": 108,
+        "errors": 0,
+        "input_tokens": 99122,
+        "output_tokens": 7196,
+        "median_round_ms": 759.075146
+      },
+      "C": {
+        "recall": 1.0,
+        "precision": 1.0,
+        "runs": 108,
+        "successful_runs": 108,
+        "errors": 0,
+        "input_tokens": 97958,
+        "output_tokens": 7196,
+        "median_round_ms": 759.879
+      }
+    },
+    "difference": 0.0,
+    "interval95": [
+      0.0,
+      0.0
+    ]
+  },
+  "secondary": {
+    "model": "qwen3:latest",
+    "episodes": 12,
+    "repeats": 1,
+    "runs": 36,
+    "strategies": {
+      "A": {
+        "recall": 0.125,
+        "precision": 0.12,
+        "runs": 12,
+        "successful_runs": 11,
+        "errors": 1,
+        "input_tokens": 10996,
+        "output_tokens": 678,
+        "median_round_ms": 970.264021
+      },
+      "B": {
+        "recall": 1.0,
+        "precision": 1.0,
+        "runs": 12,
+        "successful_runs": 12,
+        "errors": 0,
+        "input_tokens": 13181,
+        "output_tokens": 860,
+        "median_round_ms": 1264.994562
+      },
+      "C": {
+        "recall": 1.0,
+        "precision": 1.0,
+        "runs": 12,
+        "successful_runs": 12,
+        "errors": 0,
+        "input_tokens": 12986,
+        "output_tokens": 860,
+        "median_round_ms": 1270.7576875
+      }
+    },
+    "difference": 0.0,
+    "interval95": [
+      0.0,
+      0.0
+    ]
+  },
+  "ablation_runs": 48,
+  "analysis_sha256": "806e17f3e4c1c005de856d3a3c2de91c81f7bd5680fc0500018f9773e3c5e635"
+}

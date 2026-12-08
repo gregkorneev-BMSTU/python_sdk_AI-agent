@@ -1,0 +1,29 @@
+---
+title: HTTP-запись памяти через SDK
+---
+sequenceDiagram
+    autonumber
+    participant M as RunMemory
+    participant C as MetagraphClient
+    participant H as MockRequestHandler
+    participant S as MockStore
+    participant P as Snapshot
+
+    M->>C: put_memory(scope, kind, content, tags, source, author)
+    C->>C: MemoryScope.to_dict() и JSON-тело
+    C->>H: POST /api/v1/memory/items
+    H->>S: put_memory(payload)
+    S->>S: Проверка запроса и подготовка снимка
+    alt Новая запись
+        S->>P: add_element(Atom, MemoryItem, fields)
+    else Известный именованный ключ в координате и типе
+        S->>P: Обновление записи с тем же ID
+    end
+    S->>P: intern(pairs, [item_id])
+    P-->>S: KeyRecord координаты
+    S->>S: _commit(tx) сохраняет ревизию
+    S-->>H: MemoryItemDto
+    H-->>C: HTTP 200 и JSON
+    C->>C: Проверка статуса и схемы, MemoryItem.from_dict()
+    C-->>M: MemoryItem
+    M->>M: Проверка координаты, типа, тегов и содержимого

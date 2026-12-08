@@ -1,0 +1,22 @@
+---
+title: Многомерная адресация памяти
+---
+flowchart TB
+    subgraph Scope["Координата MemoryScope"]
+        direction LR
+        A["agentId"]
+        U["userId"]
+        S["sessionId"]
+        T["taskId"]
+        A ~~~ U ~~~ S ~~~ T
+    end
+    Scope -->|интернированные пары ось–значение| Key["KeyRecord · keyId"]
+    Key -->|привязка записи| Entry["MemoryItem · id"]
+    Entry -->|тип| Kind["Working / Episodic / Semantic"]
+    Entry -->|данные| Content["Текст, теги, источник, автор"]
+    Entry -->|ревизия записи| Snapshot["Снимок хранилища"]
+    Kind -->|для Working в workflow| Run["Тег run:UUID"]
+    Put["put_memory · именованный key"] -->|совпали координата, тип и key| Entry
+
+    classDef selector fill:#e9f4f3,stroke:#5c8a86,color:#173b39
+    class Kind,Run,Snapshot selector
