@@ -331,14 +331,14 @@ class MockStore:
         text = field_value(payload, "queryText", str, default="").casefold()
         tags = set(string_list(payload, "tags"))
         limit = nonnegative_int(payload, "limit", default=20)
-        newest = sorted(state.memory.values(), key=lambda item: item["revision"], reverse=True)
-        return [
-            item for item in newest
+        matching = (
+            item for item in state.memory.values()
             if all(item["scope"].get(name) == value for name, value in scope.items())
             and (kind is None or item["memoryKind"] == kind)
             and text in item["content"].casefold()
             and tags.issubset(item["tags"])
-        ][:limit]
+        )
+        return sorted(matching, key=lambda item: item["revision"], reverse=True)[:limit]
 
     def create_proposal(self, payload):
         author = field_value(payload, "agentId", str, required=True)
