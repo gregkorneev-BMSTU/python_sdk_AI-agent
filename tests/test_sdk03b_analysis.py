@@ -5,7 +5,8 @@ import unittest
 from metagraph_sdk.benchmark.__main__ import _schedule
 from metagraph_sdk.benchmark.metrics import rescore
 from tools.research.sdk03b_analyze import (
-    Archive, Cohort, _contrast, _validate_ablation_recall, _validate_observation, _validate_rows,
+    Archive, Cohort, _add_irrelevance, _arm_intervals, _contrast, _validate_ablation_recall,
+    _validate_observation, _validate_rows, _verify_checksums,
 )
 
 
@@ -44,13 +45,16 @@ def _round(index, *, matched=False, failed=False):
 
 
 def _trial(episode, arm, rounds, **extra):
+    successful = all(round_["success"] for round_ in rounds)
+    timed_out = any(round_["timed_out"] for round_ in rounds)
     return {
         "episode_id": episode,
         "group": "test",
         "strategy": arm,
         "repeat": 0,
-        "success": all(round_["success"] for round_ in rounds),
-        "timed_out": any(round_["timed_out"] for round_ in rounds),
+        "success": successful,
+        "timed_out": timed_out,
+        "status": "ok" if successful else "timeout" if timed_out else "error",
         "rounds": rounds,
         **extra,
     }
@@ -132,3 +136,24 @@ class AnalysisTests(unittest.TestCase):
         round_["ablation_recall"][0]["revision"] = None
         with self.assertRaisesRegex(ValueError, "unexpected revision constraint"):
             _validate_ablation_recall(round_, "C-no-user")
+
+    def test_irrelevance_includes_foreign_claims_and_excludes_stale_claims(self):
+        counts = {"claims": 4, "correct": 1, "stale": 1, "foreign": 1}
+        _add_irrelevance(counts)
+        self.assertEqual((counts["irrelevant"], counts["unsupported"], counts["irrelevant_fact_rate"]), (2, 1, 0.5))
+        raw = [
+            _trial("a", "C", [_round(0)]),
+            _trial("b", "C", [_round(0)]),
+        ]
+        raw[0]["rounds"][0]["predicted"] = {"code": "AB000"}
+        raw[1]["rounds"][0]["predicted"] = {"code": "XY999"}
+        rows = rescore(raw, {"a": [_GOLD], "b": [_GOLD]})
+        interval = _arm_intervals(rows, 256)["intervals95"]["irrelevant_fact_rate"]
+        self.assertEqual(interval, [0.0, 1.0])
+
+    def test_published_archive_checksum_inventory_is_enforced(self):
+        actual = {"jsonl_sha256": "raw", "gzip_sha256": "gzip", "manifest_sha256": "manifest"}
+        expected = {"raw_sha256": "raw", "gzip_sha256": "gzip", "manifest_sha256": "manifest"}
+        _verify_checksums(actual, expected, "main")
+        with self.assertRaisesRegex(ValueError, "differ from checksums"):
+            _verify_checksums(dict(actual, jsonl_sha256="changed"), expected, "main")

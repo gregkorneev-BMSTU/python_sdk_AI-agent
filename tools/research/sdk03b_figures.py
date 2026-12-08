@@ -92,7 +92,7 @@ def _point_panel(ax, values, intervals, label, *, upper, percent=False, fmt=None
         if value is not None:
             _interval(ax, y, intervals[arm], COLORS[arm])
             ax.scatter(value, y, color=COLORS[arm], s=34, zorder=3, clip_on=False)
-        ax.annotate("н/д" if value is None else fmt(value), (upper, y), xytext=(7, 0),
+        ax.annotate("н/д" if value is None else fmt(value).replace(".", ","), (upper, y), xytext=(7, 0),
                     textcoords="offset points", ha="left", va="center",
                     color=COLORS[arm], size=9, annotation_clip=False)
 
@@ -118,8 +118,10 @@ def _contrast_panel(ax, labels, effects, intervals, *, threshold=None):
         interval = intervals[y]
         _interval(ax, y, None if interval is None else [x * 100 for x in interval], COLORS["C"])
         ax.scatter(effect * 100, y, color=COLORS["C"], s=34, zorder=3)
-        ax.annotate(f"{effect * 100:+.1f}", (effect * 100, y), xytext=(0, 10),
-                    textcoords="offset points", ha="center", size=8.5)
+        label = f"{effect * 100:+.1f}".replace(".", ",") if effect else "0,0"
+        ax.annotate(label, (effect * 100, y), xytext=(0, 10),
+                    textcoords="offset points", ha="center", size=8.5,
+                    bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.6})
 
 
 def _save(fig, folder, name):
@@ -129,7 +131,12 @@ def _save(fig, folder, name):
         "pdf": {"CreationDate": None, "ModDate": None, "Creator": "SDK-03B, Matplotlib"},
     }
     for extension in ("png", "svg", "pdf"):
-        fig.savefig(folder / f"{name}.{extension}", dpi=240, metadata=metadata[extension])
+        path = folder / f"{name}.{extension}"
+        fig.savefig(path, dpi=240, metadata=metadata[extension])
+        if extension == "svg":
+            # Matplotlib leaves spaces before line breaks in SVG path commands.
+            lines = path.read_text(encoding="utf-8").splitlines()
+            path.write_text("\n".join(line.rstrip() for line in lines) + "\n", encoding="utf-8")
     plt.close(fig)
 
 
@@ -159,13 +166,13 @@ def render(analysis, output):
     main = analysis["main"]
     arms = main["strategies"]
     cohort = f"qwen3.5:4b  |  n = {arms['A']['episodes']} независимых эпизодов  |  3 повтора"
-    interval_note = "Горизонтальный отрезок: 95%-й бутстрэп-интервал по целым эпизодам."
+    interval_note = "95%-е интервалы: бутстрэп по целым эпизодам."
 
     fig, axes = _figure("Полнота актуального контекста", cohort, panels=2)
     _point_panel(axes[0], *_ratios(arms, "recall"), "Полнота фактов", upper=1, percent=True)
     contrast = main["comparisons"]["C-B"]["all_planned"]
     _contrast_panel(axes[1], ["C − B"], [contrast["difference"]], [contrast["ci95"]], threshold=0.10)
-    _footer(fig, interval_note + " Пунктир: практический порог +10 п.п.")
+    _footer(fig, interval_note + " Пунктир: порог +10 п.п.")
     _save(fig, output, "01-recall")
 
     fig, (ax,) = _figure("Точность использования фактов", cohort)
@@ -173,18 +180,18 @@ def render(analysis, output):
     _footer(fig, interval_note)
     _save(fig, output, "02-precision")
 
-    fig, axes = _figure("Неактуальные и чужие факты", cohort, panels=2)
+    fig, axes = _figure("Неактуальные и нерелевантные факты", cohort, panels=2)
     stale = _ratios(arms, "stale_fact_rate")
-    foreign = _ratios(arms, "foreign_fact_rate")
-    limit = min(1.0, max(_max_axis(*stale, 0.05), _max_axis(*foreign, 0.05)))
+    irrelevant = _ratios(arms, "irrelevant_fact_rate")
+    limit = min(1.0, max(_max_axis(*stale, 0.05), _max_axis(*irrelevant, 0.05)))
     _point_panel(axes[0], *stale, "Неактуальные пары", upper=limit, percent=True)
-    _point_panel(axes[1], *foreign, "Чужие пары", upper=limit, percent=True)
-    _footer(fig, interval_note + " Знаменатель: все выданные пары.")
+    _point_panel(axes[1], *irrelevant, "Прочие неверные пары", upper=limit, percent=True)
+    _footer(fig, interval_note + " Доля среди выданных пар.")
     _save(fig, output, "03-contamination")
 
     fig, (ax,) = _figure("Успешность выполнения эпизодов", cohort)
     _point_panel(ax, *_ratios(arms, "success_rate"), "Доля завершённых запусков", upper=1, percent=True)
-    _footer(fig, interval_note + " Запуск завершён, если завершены все его раунды.")
+    _footer(fig, interval_note + " Завершены все раунды запуска.")
     _save(fig, output, "04-completion")
 
     fig, axes = _figure("Расход токенов на раунд", cohort, panels=2)
@@ -193,7 +200,7 @@ def render(analysis, output):
         _point_panel(ax, values, intervals, label, upper=_max_axis(values, intervals, 10.0),
                      fmt=lambda value: f"{value:.0f}")
         ax.xaxis.set_major_locator(MaxNLocator(4, integer=True))
-    _footer(fig, "Медианы по наблюдаемым счётчикам Ollama. " + interval_note)
+    _footer(fig, "Медианы по счётчикам Ollama. " + interval_note)
     _save(fig, output, "05-tokens")
 
     fig, axes = _figure("Длительность рабочего раунда", cohort, panels=2)
@@ -207,7 +214,7 @@ def render(analysis, output):
     no_intervals = {arm: None for arm in ARMS}
     _point_panel(axes[1], tail, no_intervals, "95-й процентиль, с", upper=_max_axis(tail, no_intervals, 0.1),
                  fmt=lambda value: f"{value:.2f}")
-    _footer(fig, "Время включает генерацию и работу с памятью. " + interval_note)
+    _footer(fig, "Время модели и памяти. 95%-е интервалы медиан по целым эпизодам.")
     _save(fig, output, "06-latency")
 
     fig, (ax,) = _figure("Полнота по категориям эпизодов",
@@ -231,7 +238,7 @@ def render(analysis, output):
         for arm in ARMS
     ]
     ax.legend(handles=handles, loc="upper right", bbox_to_anchor=(1.03, -0.10), ncols=3, frameon=False)
-    _footer(fig, "Описательный разрез. Выделена группа «Длинная история».")
+    _footer(fig, "Длинная история выделена фоном.")
     _save(fig, output, "07-history")
 
     ablation = analysis["ablation"]

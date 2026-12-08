@@ -31,7 +31,7 @@ USAGE = {
 
 
 def _number(value, digits=1, *, sign=False):
-    return "—" if value is None else format(value, f"{'+' if sign else ''}.{digits}f").replace(".", ",")
+    return "—" if value is None else format(value, f"{'+' if sign and value else ''}.{digits}f").replace(".", ",")
 
 
 def _percent(value, *, sign=False):
@@ -43,7 +43,7 @@ def _points(value):
 
 
 def _interval(pair, formatter=_points):
-    return "—" if pair is None else f"[{formatter(pair[0])}, {formatter(pair[1])}]"
+    return "—" if pair is None else f"[{formatter(pair[0])} … {formatter(pair[1])}]"
 
 
 def _table(header, rows):
@@ -60,12 +60,12 @@ def _quality(arms, order):
             arm, item["episodes"], item["runs"],
             f"{item['successful_runs']} / {item['runs']}",
             _percent(item["recall"]), _percent(item["recall_successful_only"]),
-            _percent(item["precision"]), f"{item['stale']} / {item['foreign']}",
+            _percent(item["precision"]), f"{item['stale']} / {item['irrelevant']} / {item['foreign']}",
             f"{item['errors']} / {item['timeouts']}",
         ))
     return _table(
         ("Режим", "Эпизоды", "Запуски", "Завершились", "Полнота", "Полнота успешных раундов",
-         "Точность", "Неактуальные / чужие пары", "Ошибки / тайм-ауты"), rows,
+         "Точность", "Неактуальные / прочие неверные / чужие пары", "Ошибки / тайм-ауты"), rows,
     )
 
 

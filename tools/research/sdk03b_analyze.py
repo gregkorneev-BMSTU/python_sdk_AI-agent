@@ -30,7 +30,7 @@ _PRIMARY_MODEL = "qwen3.5:4b"
 _CHECK_MODEL = "qwen3:latest"
 _DIGESTS = {
     _PRIMARY_MODEL: "7f3251fa6878a78a606bcb3c074283306e5ad2ea411a7774a9dd98a4bc7f2d13",
-    _CHECK_MODEL: "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2d8b41",
+    _CHECK_MODEL: "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
 }
 _SETTINGS = {
     "seed": _SEED,
@@ -45,7 +45,10 @@ _USAGE_FIELDS = (
     "prompt_tokens", "completion_tokens", "duration_ns", "model_duration_ns",
     "http_duration_ns", "http_requests", "context_bytes",
 )
-_RATIO_FIELDS = ("recall", "precision", "stale_fact_rate", "foreign_fact_rate", "success_rate", "handoff_rate")
+_RATIO_FIELDS = (
+    "recall", "precision", "stale_fact_rate", "irrelevant_fact_rate", "foreign_fact_rate",
+    "success_rate", "handoff_rate",
+)
 _ARCHIVE = Path("docs/research/data")
 _OUTPUT = Path("docs/research/analysis.json")
 
@@ -90,6 +93,15 @@ def _read_archive(directory: Path) -> Archive:
 def _require(condition: bool, message: str) -> None:
     if not condition:
         raise ValueError(message)
+
+
+def _verify_checksums(actual: dict, expected: dict, name: str) -> None:
+    translated = {
+        "raw_sha256": actual["jsonl_sha256"],
+        "gzip_sha256": actual["gzip_sha256"],
+        "manifest_sha256": actual["manifest_sha256"],
+    }
+    _require(translated == expected, f"{name}: archived contents differ from checksums.json")
 
 
 def _validate_manifest(manifest: dict, cohort: Cohort, dataset: dict) -> None:
@@ -215,7 +227,8 @@ def _validate_rows(archive: Archive, cohort: Cohort, episodes: dict) -> dict:
                 raise ValueError(f"{cohort.name}: {key}, round {index}: {error}") from error
         success = all(round_["success"] for round_ in row["rounds"])
         timed_out = any(round_["timed_out"] for round_ in row["rounds"])
-        _require(row["success"] is success and row["timed_out"] is timed_out,
+        status = "ok" if success else "timeout" if timed_out else "error"
+        _require(row["success"] is success and row["timed_out"] is timed_out and row["status"] == status,
                  f"{cohort.name}: episode status disagrees with its rounds for {key}")
         seen.add(key)
         recorded_order.append(key)
@@ -336,6 +349,7 @@ def _cluster_for_arm(rows: Sequence[dict]) -> dict:
         "correct": sum(score["correct"] for score in scores),
         "claims": sum(score["claims"] for score in scores),
         "stale": sum(score["stale"] for score in scores),
+        "irrelevant": sum(score["claims"] - score["correct"] - score["stale"] for score in scores),
         "foreign": sum(score["foreign"] for score in scores),
         "successes": sum(row["success"] for row in rows),
         "runs": len(rows),
@@ -361,6 +375,7 @@ def _arm_intervals(rows: Sequence[dict], draws: int) -> dict:
                 "recall": mean(cluster["recall"] for cluster in selected),
                 "precision": _ratio(sum(cluster["correct"] for cluster in selected), claims),
                 "stale_fact_rate": _ratio(sum(cluster["stale"] for cluster in selected), claims),
+                "irrelevant_fact_rate": _ratio(sum(cluster["irrelevant"] for cluster in selected), claims),
                 "foreign_fact_rate": _ratio(sum(cluster["foreign"] for cluster in selected), claims),
                 "success_rate": _ratio(sum(cluster["successes"] for cluster in selected),
                                        sum(cluster["runs"] for cluster in selected)),
@@ -375,6 +390,15 @@ def _arm_intervals(rows: Sequence[dict], draws: int) -> dict:
                     samples[field].append(value)
     return {"intervals95": {field: _interval(values) for field, values in samples.items()},
             "interval_draws": {field: len(values) for field, values in samples.items()}}
+
+
+def _add_irrelevance(outcomes: dict) -> None:
+    irrelevant = outcomes["claims"] - outcomes["correct"] - outcomes["stale"]
+    outcomes.update(
+        irrelevant=irrelevant,
+        unsupported=irrelevant - outcomes["foreign"],
+        irrelevant_fact_rate=_ratio(irrelevant, outcomes["claims"]),
+    )
 
 
 def _descriptive_differences(left: dict, right: dict) -> dict:
@@ -408,7 +432,11 @@ def _analyze(archive: Archive, cohort: Cohort, dataset: dict, episodes: dict, go
         strategies, groups = baseline["strategies"], baseline["groups"]
         contrasts = {"C-B": ("C", "B"), "B-A": ("B", "A")}
     for arm, outcomes in strategies.items():
+        _add_irrelevance(outcomes)
         outcomes.update(_arm_intervals(arms[arm], draws))
+    for arm_summaries in groups.values():
+        for outcomes in arm_summaries.values():
+            _add_irrelevance(outcomes)
 
     comparisons = {}
     for name, (left, right) in contrasts.items():
@@ -443,14 +471,21 @@ def analyze(data_dir: Path, *, draws: int = _DRAWS) -> dict:
         Cohort("secondary", _SUBSET, _ARMS, 1, _CHECK_MODEL),
         Cohort("ablation", _SUBSET, _VARIANTS, 1, _PRIMARY_MODEL),
     )
+    checksum_path = data_dir / "checksums.json"
+    checksums = json.loads(checksum_path.read_bytes()) if checksum_path.is_file() else None
+    if checksums is not None:
+        _require(set(checksums) == {cohort.name for cohort in cohorts}, "Archive checksum inventory is incomplete")
     series = {}
     for cohort in cohorts:
         archive = _read_archive(data_dir / cohort.name)
+        if checksums is not None:
+            _verify_checksums(archive.checksums, checksums[cohort.name], cohort.name)
         series[cohort.name] = _analyze(archive, cohort, dataset, by_id, gold, draws)
     _require(len({value["provenance"]["source"]["code_sha256"] for value in series.values()}) == 1,
              "The archived cohorts use different versions of the benchmark SDK")
     return {
         "format": 1,
+        "checksum_inventory_verified": checksums is not None,
         "methods": {
             "bootstrap_seed": _SEED,
             "bootstrap_samples": draws,
@@ -461,6 +496,7 @@ def analyze(data_dir: Path, *, draws: int = _DRAWS) -> dict:
             "both_completed_episodes": "pairs where both planned episode runs completed",
             "relative_difference": "absolute difference divided by the reference arm; undefined at zero",
             "ratio_intervals": "whole-episode bootstrap of the strategy summary ratio",
+            "irrelevant_claims": "all claims minus correct and stale claims; includes foreign and unsupported claims",
             "round_usage_intervals": "whole-episode bootstrap of the observed round-level median",
             "groups": "descriptive subgroup summaries, no dedicated history-length series",
             "ablation_contrast": "weakened variant minus full C on the same episode and case seed",
