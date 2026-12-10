@@ -73,6 +73,10 @@ class MockHTTPServer(ThreadingHTTPServer):
 class MockRequestHandler(BaseHTTPRequestHandler):
     server_version = "MetagraphMock/1.0"
 
+    def setup(self):
+        self.request.settimeout(10)
+        super().setup()
+
     def do_GET(self):
         self._handle()
 
@@ -86,9 +90,16 @@ class MockRequestHandler(BaseHTTPRequestHandler):
         return
 
     def _read_json(self):
-        length = self.headers.get("Content-Length")
+        lengths = self.headers.get_all("Content-Length", [])
+        if len(lengths) != 1 or "Transfer-Encoding" in self.headers:
+            raise bad_request("Expected a single Content-Length")
+        length = lengths[0]
+        if not length.isascii() or not length.isdecimal():
+            raise bad_request("Invalid Content-Length")
         try:
-            length = int(length) if length is not None else 0
+            length = int(length)
+            if length > 4 * 1024 * 1024:
+                raise MockError(413, "Request body exceeds 4 MiB")
             if length <= 0:
                 raise bad_request("Expected a JSON request body")
             body = json.loads(
@@ -111,6 +122,16 @@ class MockRequestHandler(BaseHTTPRequestHandler):
         path = [unquote(segment) for segment in url.path.strip("/").split("/")]
         params = parse_qs(url.query, keep_blank_values=True)
         try:
+            address, port = self.server.server_address
+            if address.startswith("127."):
+                names = {address, "localhost"}
+                accepted = {f"{name}:{port}" for name in names}
+                if port == 80:
+                    accepted.update(names)
+                host, *extra = self.headers.get_all("Host", [""])
+                origins = self.headers.get_all("Origin", [])
+                if extra or host.lower() not in accepted or (origins and origins != [f"http://{host.lower()}"]):
+                    raise MockError(403, "Unexpected Host or Origin")
             payload = self._read_json() if self.command in ("POST", "PATCH") else {}
             store = self.server.store
             with store.lock:
@@ -141,7 +162,8 @@ class MockRequestHandler(BaseHTTPRequestHandler):
         store = self.server.store
         if self.command == "GET" and path == ["health"]:
             return HTTPStatus.OK, {
-                "status": "Healthy", "headRevision": store.head["revision"], "engine": "InMemoryMock",
+                "status": "Healthy", "headRevision": store.head["revision"],
+                "engine": "SQLiteMock" if store.storage else "InMemoryMock",
             }
         if path[:2] != ["api", "v1"]:
             raise not_found("Unknown route")
@@ -204,9 +226,7 @@ class MockRequestHandler(BaseHTTPRequestHandler):
         raise not_found("Unknown route")
 
 
-def make_server(host="127.0.0.1", port=5080, *, seed=False):
+def make_server(host="127.0.0.1", port=5080, *, seed=False, state_path=None):
     """Build the mock HTTP server. Port 0 asks the OS for a free port."""
-    store = MockStore()
-    if seed:
-        store.seed()
+    store = MockStore(state_path=state_path, seed=seed)
     return MockHTTPServer(host, port, store)
