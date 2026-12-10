@@ -3,9 +3,10 @@
 const $ = (id) => document.getElementById(id);
 const pages = {
   dashboard: "Обзор", workflow: "Сценарии агентов", memory: "Память",
+  context: "Контекст", consolidation: "Консолидация",
   inspector: "Инспектор API", research: "Исследование",
 };
-const roleNames = {planner: "Planner", executor: "Executor", reviewer: "Reviewer", workflow: "Workflow"};
+const roleNames = {analyst: "Analyst", planner: "Planner", executor: "Executor", reviewer: "Reviewer", workflow: "Workflow"};
 const stages = [
   ["planner", "P", "Сохраняет план в Working Memory"],
   ["executor", "E", "Читает план и вычисляет показатели"],
@@ -13,7 +14,7 @@ const stages = [
 ];
 const stateLabels = {
   pending: "Ожидает", queued: "В очереди", running: "Выполняется",
-  succeeded: "Завершён", failed: "Ошибка",
+  succeeded: "Завершён", failed: "Ошибка", blocked: "Заблокирован", started: "Начат",
 };
 const serviceLabels = {online: "Доступен", offline: "Недоступен", disabled: "Отключён"};
 const scopeKeys = ["user_id", "session_id", "task_id"];
@@ -155,7 +156,10 @@ function renderOutput(body, role, content) {
 
 function renderStages(target, run, expanded) {
   const steps = run?.steps ?? [];
-  const cards = stages.map(([name, letter, description]) => {
+  const dag = (run?.schedule ?? $("schedule").value) !== "legacy";
+  const roster = dag ? [stages[0], stages[1], ["analyst", "A", "Проверяет длину плана и задачи"], stages[2]] : stages;
+  target.classList.toggle("dag-stages", dag);
+  const cards = roster.map(([name, letter, description]) => {
     const step = steps.find((entry) => entry.agent_id === name);
     const status = step?.status ?? "pending";
     const card = el("div", undefined, "stage");
@@ -172,7 +176,11 @@ function renderStages(target, run, expanded) {
     const subtitle = revision == null ? description :
       `${record.memory_kind} · ревизия ${revision} · прочитано: ${readCount}`;
     body.append(el("p", subtitle, "muted"));
+    if (expanded && step?.dependencies?.length) body.append(el("p", "Входы · " + step.dependencies.map((p) => roleNames[p]).join(", "), "muted"));
     if (expanded && record) renderOutput(body, name, String(record.content ?? ""));
+    if (expanded) for (const attempt of step?.attempts ?? []) {
+      if (attempt.status !== "accepted") body.append(el("p", `Попытка ${attempt.number} · ${attempt.status} · ${attempt.reason}`, "form-status"));
+    }
     card.append(mark, body);
     return card;
   });
@@ -187,6 +195,12 @@ function useRunSettings(run) {
   $("task").value = run.task;
   setScope("run", run.scope);
   $("mode").value = run.mode;
+  $("schedule").value = run.schedule;
+  $("run-strategy").value = run.strategy;
+  $("run-budget").value = run.budget;
+  $("run-provider").value = run.embedding;
+  $("validation-demo").checked = run.validation_demo;
+  updateOptions();
   updateMode();
   if ([...$("model").options].some((option) => option.value === run.model)) $("model").value = run.model;
 }
@@ -197,6 +211,8 @@ function renderRun(run) {
   if (fingerprint === lastRunView) return;
   lastRunView = fingerprint;
   renderStages($("workflow-stages"), run, true);
+  graphStatus(run);
+  inspectRun(run);
   const pill = $("run-status");
   pill.textContent = stateLabels[run?.status] ?? "Ожидание запуска";
   if (run?.status) pill.dataset.state = run.status;
@@ -206,7 +222,8 @@ function renderRun(run) {
   reference.replaceChildren();
   if (run) {
     const id = run.workflow_run_id ?? run.id;
-    reference.append(el("span", modeTitle(run)), el("code", id));
+    const schedule = {legacy: "DEMO-01", parallel: "DAG · параллельно", sequential: "DAG · последовательно"};
+    reference.append(el("span", modeTitle(run) + " · " + schedule[run.schedule]), el("code", id));
   }
   const context = $("run-context");
   const seen = new Map();
@@ -242,7 +259,7 @@ function renderRun(run) {
 function updateMode() {
   const model = $("model");
   const ollama = $("mode").value === "ollama";
-  const names = ollama ? snapshot?.ollama?.models ?? [] : [];
+  const names = ollama ? (snapshot?.ollama?.models ?? []).filter((name) => name !== snapshot?.embedding?.model) : [];
   const selected = model.value;
   const options = names.length > 0
     ? names.map((name) => new Option(name, name))
@@ -323,12 +340,18 @@ async function refreshState() {
         setScope("run", next.scope);
       }
       setScope("memory", recent?.scope ?? next.scope);
+      setScope("evidence", recent?.scope ?? next.scope);
     }
     setService("dashboard-mock", "header-mock", "Mock API", next.mock?.status);
     setService("dashboard-ollama", "header-ollama", "Ollama", next.ollama?.status);
     $("dashboard-revision").textContent = next.mock?.revision == null ? "Ревизия недоступна" : `Ревизия ${next.mock.revision}`;
     const modelCount = next.ollama?.models?.length ?? 0;
-    $("dashboard-models").textContent = `Доступно моделей: ${modelCount}`;
+    $("dashboard-models").textContent = modelCount ? next.ollama.models.join(" · ") : "Нет доступных моделей";
+    $("dashboard-engine").textContent = next.mock?.engine
+      ? `SDK получил ответ · ${next.mock.engine === "SQLiteMock" ? "SQLite" : "Хранение в памяти процесса"}`
+      : "SDK не получил ответ от Mock";
+    $("dashboard-embedding").textContent = `${next.embedding.model} · ${next.embedding.installed ? "есть в Ollama" : "недоступна"}. Тестовое хеширование доступно без модели.`;
+    updateOptions();
     if (modelListChanged) updateMode();
     const latest = next.active_run ?? await latestRun(next.recent_runs?.[0], request);
     if (request !== statusRequest) return;
@@ -385,7 +408,8 @@ $("run-form").addEventListener("submit", async (event) => {
   updateRunButton();
   feedback("run-feedback", "Создаём запуск…");
   const mode = $("mode").value;
-  const body = {task: $("task").value, mode, ...selectedScope("run")};
+  const body = {task: $("task").value, mode, ...selectedScope("run"), ...searchOptions("run"),
+    schedule: $("schedule").value, validation_demo: $("schedule").value !== "legacy" && $("validation-demo").checked};
   if (mode === "ollama") body.model = $("model").value;
   try {
     const run = await api("/api/runs", body);
@@ -403,12 +427,15 @@ $("mode").addEventListener("change", updateMode);
 $("model").addEventListener("change", updateRunButton);
 for (const name of scopeNames) $(`run-${name}`).addEventListener("input", showScope);
 
-function recordNote(record) {
+function recordNote(record, meta = {}) {
   const details = note("Открыть запись", record.content);
   details.classList.add("memory-summary");
-  const meta = el("div", `ID ${record.id}`, "code");
-  details.append(meta);
-  if (record.tags?.length) details.append(el("div", record.tags.join(" · "), "muted"));
+  details.append(el("div", `ID ${record.id}`, "code"));
+  if (record.tags?.length) details.append(el("div", record.tags.filter((t) => !t.startsWith("evidence:")).join(" · "), "muted"));
+  if (meta.evidence) {
+    details.append(el("div", "Источники: " + references(meta.evidence.sources), "muted"),
+      el("div", "Решение: " + meta.evidence.reason, "muted"));
+  }
   const button = el("button", "Предыдущая версия", "text-link");
   button.type = "button";
   const previous = el("div", undefined, "previous-panel");
@@ -451,17 +478,27 @@ async function searchMemory() {
   target.textContent = "Читаем память…";
   feedback("memory-feedback");
   try {
-    const {items} = await api(`/api/memory?${parameters}`);
+    const options = searchOptions("memory");
+    const result = options.strategy === "browse" ? await api(`/api/memory?${parameters}`)
+      : await api("/api/context", {...values, ...options, run_id: $("working-run").value});
     if (request !== memoryRequest) return;
+    const {items, diagnostics, metadata = []} = result;
+    if (diagnostics) {
+      const inspector = $("context-search");
+      inspector.replaceChildren();
+      decisions(inspector, roleNames[values.agent_id], diagnostics, null, result.embedding);
+      feedback("memory-feedback", `Выбрано ${items.length}. Причины отбора доступны в разделе «Контекст».`);
+    }
     if (!items.length) {
       target.textContent = "В этой координате записей не найдено.";
       return;
     }
-    const rows = items.map((record) => [
-      recordNote(record), roleNames[record.scope?.agent_id] ?? record.scope?.agent_id, String(record.revision),
+    const rows = items.map((record, i) => [
+      recordNote(record, metadata[i]), roleNames[record.scope?.agent_id] ?? record.scope?.agent_id, String(record.revision),
+      diagnostics?.selected[i]?.score?.toFixed(3) ?? "—", reasons[metadata[i]?.status] ?? metadata[i]?.status,
       record.source || "—", record.author || "—",
     ]);
-    target.replaceChildren(makeTable(["Запись", "Агент", "Ревизия", "Источник", "Автор"], rows, "Найденные записи памяти"));
+    target.replaceChildren(makeTable(["Запись", "Агент", "Ревизия", "Оценка", "Статус", "Источник", "Автор"], rows, "Найденные записи памяти"));
   } catch (error) {
     if (request !== memoryRequest) return;
     feedback("memory-feedback", error.message, true);
@@ -471,6 +508,7 @@ async function searchMemory() {
 
 function selectMemoryKind(kind) {
   memoryKind = kind;
+  updateOptions();
   for (const button of document.querySelectorAll("[data-kind]")) {
     button.setAttribute("aria-pressed", String(button.dataset.kind === kind));
   }
@@ -493,6 +531,7 @@ $("open-run-memory").addEventListener("click", () => {
   $("memory-revision").value = "";
   $("memory-query").value = "";
   $("memory-agent").value = "";
+  $("memory-strategy").value = "browse";
   selectMemoryKind("Working");
   if (page === "memory") void searchMemory();
   else location.hash = "memory";
@@ -512,6 +551,7 @@ $("semantic-form").addEventListener("submit", async (event) => {
       ...selectedScope("memory"), content: $("semantic-content").value,
     });
     feedback("semantic-feedback", `Сохранено в ревизии ${record.revision}.`);
+    $("memory-strategy").value = "browse";
     selectMemoryKind("Semantic");
     $("memory-agent").value = "planner";
     $("memory-query").value = "";
@@ -547,7 +587,7 @@ async function refreshTrace() {
     const {items} = await api("/api/trace");
     if (request !== traceRequest) return;
     const rows = items.slice().reverse().map((item) => [
-      item.method, el("code", item.route, "code"), item.operation ?? "—",
+      item.method, el("code", item.route, "code"), [item.operation, item.request?.checkpoint ? "checkpoint" : null, item.action].filter(Boolean).join(" · "),
       statusPill(item.error || item.status >= 400 ? "failed" : item.status ? "succeeded" : "pending",
         item.status == null ? "Нет ответа" : String(item.status)),
       item.duration_ms == null ? "—" : `${formatNumber(item.duration_ms)} мс`,
@@ -621,6 +661,252 @@ async function showResearch() {
   }
 }
 
+const strategies = {recent: "По свежести", lexical: "Лексический", exact: "Подстрока",
+  semantic: "Семантический", hybrid: "Гибридный"};
+const reasons = {
+  ranked: "По рейтингу", required: "Обязательная", low_relevance: "Низкая релевантность",
+  selection_limit: "Лимит записей", budget: "Нет места", duplicate: "Дубликат", superseded: "Заменена",
+  expired: "Истёк срок", archived: "В архиве", unverified: "Не проверена", active: "Актуальна",
+  "invalid-evidence": "Повреждён источник", "invalid-expiry": "Ошибка срока",
+};
+
+function searchOptions(prefix) {
+  return {strategy: $(prefix + "-strategy").value, embedding: $(prefix + "-provider").value,
+    budget: Number($(prefix + "-budget").value)};
+}
+
+function updateOptions() {
+  const legacy = $("schedule").value === "legacy";
+  $("validation-choice").hidden = legacy;
+  if (!displayedRun) {
+    $("dag-graph").hidden = legacy;
+    renderStages($("workflow-stages"), null, true);
+  }
+  for (const prefix of ["memory", "run"]) {
+    $(prefix + "-provider-field").hidden = !["semantic", "hybrid"].includes($(prefix + "-strategy").value);
+  }
+  const browsing = $("memory-strategy").value === "browse";
+  $("memory-budget").disabled = browsing;
+  $("memory-query").disabled = $("memory-strategy").value === "recent";
+  if (!browsing && !$("memory-agent").value) $("memory-agent").value = memoryKind === "Episodic" ? "reviewer" : "planner";
+  $("working-field").hidden = memoryKind !== "Working" || $("memory-strategy").value === "browse";
+  const picked = $("working-run").value;
+  const scope = selectedScope("memory");
+  const runs = (snapshot?.recent_runs ?? []).filter((run) =>
+    run.workflow_run_id && scopeKeys.every((key) => scope[key] === run.scope[key]));
+  $("working-run").replaceChildren(...(runs.length
+    ? runs.map((r) => new Option(r.workflow_run_id.slice(0, 8) + " · " + r.task, r.workflow_run_id))
+    : [new Option("Нет запусков", "")]));
+  if (runs.some((r) => r.workflow_run_id === picked)) $("working-run").value = picked;
+}
+for (const id of ["schedule", "run-strategy", "memory-strategy", "memory-user", "memory-task", "memory-session"]) {
+  $(id).addEventListener("change", updateOptions);
+}
+
+function graphStatus(run) {
+  $("dag-graph").hidden = (run?.schedule ?? $("schedule").value) === "legacy";
+  for (const badge of document.querySelectorAll("[data-role]")) {
+    badge.dataset.state = run?.steps.find((s) => s.agent_id === badge.dataset.role)?.status ?? "pending";
+  }
+  const checkpoint = $("checkpoint");
+  checkpoint.replaceChildren();
+  checkpoint.hidden = !run?.checkpoint;
+  if (!run?.checkpoint) return;
+  const saved = run.checkpoint;
+  checkpoint.append(el("span", `Контрольная точка ${saved.id} · ревизия ${saved.revision} · ${stateLabels[saved.status] ?? saved.status}`));
+  if (run.resumes) checkpoint.append(el("span", "Возобновлений: " + run.resumes));
+  if (run.status !== "failed") return;
+  const resume = el("button", "Возобновить из контрольной точки", "button secondary");
+  resume.type = "button";
+  resume.addEventListener("click", async () => {
+    resume.disabled = true;
+    try {
+      const current = await api("/api/resume", {id: run.id, ...run.scope});
+      followingRun = current.id;
+      renderRun(current);
+      updateRunButton();
+      void followRun(current.id);
+    } catch (error) {
+      feedback("run-feedback", error.message, true);
+      resume.disabled = false;
+    }
+  });
+  checkpoint.append(resume);
+}
+
+function decisions(target, title, diagnostic, metadata, embedding) {
+  const {selected, excluded, strategy, usage, budget, truncated} = diagnostic;
+  const backend = ["hybrid", "semantic"].includes(strategy)
+    ? (embedding === "ollama" ? " · qwen3-embedding:0.6b" : " · тестовое хеширование") : "";
+  const summary = `${title} · ${strategies[strategy] ?? strategy}${backend} · выбрано ${selected.length} из ${selected.length + excluded.length}`;
+  target.append(el("h3", summary, "context-title"));
+  const cost = [["system", "инструкции"], ["task", "задача"], ["predecessors", "входы"], ["memory", "память"]]
+    .map(([k, name]) => `${name} ${usage[k]} / ${budget[k]}`).join(" · ");
+  let noteText = `Оценка в байтах UTF-8 · ${cost}. Резерв ответа — ${budget.output} токенов.`;
+  if (metadata?.prompt_eval_count != null || metadata?.eval_count != null) {
+    noteText += ` Ollama измерила токены: вход ${formatNumber(metadata.prompt_eval_count)}, выход ${formatNumber(metadata.eval_count)}.`;
+  }
+  if (truncated) noteText += " Достигнут предел кандидатов. Часть записей могла не попасть в выборку.";
+  target.append(el("p", noteText, "budget-note"));
+  if (!selected.length && !excluded.length) return;
+  const rows = [...selected, ...excluded].map((entry, index) => [
+    note(entry.id, scopeKeys.map((k) => entry.scope[k]).concat(entry.scope.agent_id).join(" / ")),
+    String(entry.revision), entry.kind, entry.rank ?? "—", entry.score?.toFixed(3) ?? "—",
+    index < selected.length ? statusPill("succeeded", "Выбрана") : statusPill("pending", "Исключена"),
+    reasons[entry.reason] ?? entry.reason,
+  ]);
+  target.append(makeTable(["ID и координата", "Ревизия", "Память", "Место", "Оценка", "Отбор", "Причина"], rows, summary));
+}
+
+function inspectRun(run) {
+  if (!run) return;
+  const target = $("context-run");
+  target.replaceChildren();
+  for (const step of run.steps) {
+    if (step.diagnostics) decisions(target, roleNames[step.agent_id], step.diagnostics, step.metadata, run.embedding);
+  }
+  if (!target.childElementCount) target.textContent = "Нет подтверждённых результатов с диагностикой.";
+}
+
+const candidateLabels = {hypothesis: "Мало наблюдений", candidate: "На проверке", conflict: "Противоречие",
+  replacement: "Замена", duplicate: "Уже подтверждено"};
+const references = (sources) => sources.map(([id, revision]) => `${id} · r${revision}`).join(", ");
+let reviewing = false;
+
+function showReview(result) {
+  const episodes = result.episodes.map((item) => [item.id, String(item.revision), item.content]);
+  $("episodes").replaceChildren(episodes.length ? makeTable(["ID", "Ревизия", "Наблюдение"], episodes, "Эпизоды")
+    : "В группе пока нет наблюдений.");
+  const history = result.history.map(({item, evidence}) => [
+    item.id, String(item.revision), item.content, evidence ? references(evidence.sources) : "—", evidence?.reason,
+  ]);
+  $("history").replaceChildren(history.length
+    ? makeTable(["ID", "Ревизия", "Знание", "Источники", "Обоснование"], history, "История знаний")
+    : "Подтверждённых знаний в группе пока нет.");
+  $("candidates").replaceChildren();
+  for (const candidate of result.candidates) {
+    const card = el("div", undefined, "candidate");
+    const replacement = candidate.status === "replacement";
+    card.append(statusPill(candidate.status === "conflict" ? "failed" : null, candidateLabels[candidate.status]),
+      el("p", `${candidate.subject} — ${candidate.value}`), el("p", references(candidate.sources), "muted"));
+    if (candidate.alternatives.length) card.append(el("p", "Другие значения: " + candidate.alternatives.join(", "), "muted"));
+    if (candidate.previous) card.append(el("p", "Текущая версия: " + references([candidate.previous]), "muted"));
+    if (candidate.status === "candidate" || replacement) {
+      const button = el("button", replacement ? "Подтвердить замену" : "Подтвердить знание", "button secondary");
+      button.type = "button";
+      button.addEventListener("click", () => {
+        const reason = $("reason").value.trim();
+        if (!reason) return feedback("review-feedback", "Укажите обоснование решения.", true);
+        if (!window.confirm(`${replacement ? "Заменить текущее правило" : "Опубликовать правило"} «${candidate.subject} — ${candidate.value}»?`)) return;
+        void consolidate("confirm", {token: candidate.token, reason, approve: true, replace: replacement});
+      });
+      card.append(button);
+    }
+    $("candidates").append(card);
+  }
+}
+
+async function consolidate(action, extra = {}) {
+  if (reviewing) return;
+  reviewing = true;
+  feedback("review-feedback", "Проверяем эпизоды…");
+  const form = $("evidence-form");
+  const data = {...selectedScope("evidence"), batch: $("batch").value, subject: $("subject").value,
+    value: $("observation").value, action, ...extra};
+  for (const field of form.elements) field.disabled = true;
+  try {
+    const result = await api("/api/consolidation", data);
+    showReview(result);
+    feedback("review-feedback", {observe: "Эпизод добавлен.", review: "Проверка завершена.", confirm: "Решение сохранено."}[action]);
+    if (action === "confirm") $("reason").value = "";
+  } catch (error) {
+    feedback("review-feedback", error.message, true);
+  } finally {
+    for (const field of form.elements) field.disabled = false;
+    reviewing = false;
+  }
+}
+$("evidence-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  void consolidate("observe");
+});
+$("review").addEventListener("click", () => void consolidate("review"));
+$("evidence-form").addEventListener("input", (event) => {
+  if (!["subject", "observation"].includes(event.target.id)) {
+    $("history").textContent = $("episodes").textContent = "Проверьте выбранную группу.";
+    $("candidates").replaceChildren();
+    feedback("review-feedback");
+  }
+});
+
+async function selectSeries() {
+  const advanced = $("series").value === "advanced";
+  const target = $("advanced-results");
+  target.hidden = !advanced;
+  $("research-results").hidden = advanced;
+  if (!advanced) return showResearch();
+  target.replaceChildren(el("p", "Проверяем наличие измерений…", "muted"));
+  try {
+    const result = await api("/research/advanced.json");
+    if (!result.rows?.length) throw new Error();
+    const card = el("article", undefined, "card research-table");
+    const filters = el("div", undefined, "filter-grid section-form");
+    const arms = [...new Set(result.rows.map((r) => r.arm))];
+    const labelFor = (arm) => ({A: "A · без истории", B: "B · хронология", C: "C · именованные записи"})[arm] ?? strategies[arm] ?? arm;
+    function pick(name, options) {
+      const label = el("label", name);
+      const select = el("select");
+      select.append(...options);
+      label.append(select);
+      filters.append(label);
+      return select;
+    }
+    const first = pick("Стратегия", [new Option("Все", ""), ...arms.map((a) => new Option(labelFor(a), a))]);
+    const second = pick("Сравнить с", [new Option("Без сравнения", ""), ...arms.map((a) => new Option(labelFor(a), a))]);
+    const table = el("div");
+    function compare() {
+      const rows = result.rows.filter((r) => !first.value || [first.value, second.value].includes(r.arm))
+        .sort((a, b) => a.n - b.n || a.budget - b.budget)
+        .map((r) => [labelFor(r.arm), formatNumber(r.n), formatNumber(r.budget), formatPercent(r.recall),
+          formatPercent(r.precision), formatPercent(r.correct), formatNumber(r.tokens), formatNumber(r.retrieval_ms)]);
+      table.replaceChildren(makeTable(["Стратегия", "История", "Байт", "Recall@3", "Precision@3", "Верный ответ",
+        "Вход, токены", "Поиск, мс"], rows, "RESEARCH-02"));
+    }
+    first.addEventListener("change", compare);
+    second.addEventListener("change", compare);
+    card.append(filters, table);
+    compare();
+    const overview = el("article", undefined, "card research-overview");
+    overview.append(el("h2", "Поиск факта и точность ответа"),
+      el("p", "История измеряется в событиях, бюджет памяти — в байтах UTF-8. Входные токены усреднены по счётчику Ollama. Для поиска показана медиана.", "muted"));
+    const effect = result.effect;
+    if ([effect?.delta, effect?.lower, effect?.upper].every(Number.isFinite)) {
+      overview.append(el("p", `Гибридный поиск против C · разница доли верных ответов ${formatNumber(100 * effect.delta)} п.п. · 95%-й интервал [${formatNumber(100 * effect.lower)} … ${formatNumber(100 * effect.upper)}] п.п.`, "service-value"));
+    }
+    const link = el("a", "Протокол, исходные данные и ограничения", "text-link");
+    link.href = "https://github.com/gregkorneev-BMSTU/python_sdk_AI-agent/blob/main/docs/research/advanced-memory/RESULTS.md";
+    overview.append(link);
+    target.replaceChildren(overview, card);
+    const figures = result.charts?.filter((c) => /^advanced-(0[1-9]|10)\.png$/.test(c.file)) ?? [];
+    if (!figures.length) return;
+    const figure = el("figure", undefined, "chart");
+    const selector = pick("График", figures.map((c) => new Option(c.title, c.file)));
+    function plot() {
+      const image = el("img");
+      image.alt = selector.selectedOptions[0].text;
+      image.addEventListener("error", () => image.replaceWith(el("p", "Файл графика недоступен.", "muted")));
+      image.src = "/research/" + selector.value;
+      figure.replaceChildren(image, el("figcaption", image.alt));
+    }
+    selector.addEventListener("change", plot);
+    plot();
+    target.append(figure);
+  } catch {
+    target.replaceChildren(el("div", "Измерения RESEARCH-02 отсутствуют в этой установке.", "card empty-content"));
+  }
+}
+$("series").addEventListener("change", selectSeries);
+
 function choosePage() {
   const hash = location.hash.slice(1);
   if (hash === "main") return;
@@ -633,7 +919,7 @@ function choosePage() {
       $("current-page").textContent = title;
     } else link.removeAttribute("aria-current");
   }
-  if (page === "research") void showResearch();
+  if (page === "research") void selectSeries();
   if (page === "inspector") void refreshTrace();
   if (page === "memory" && snapshot) void searchMemory();
   window.scrollTo(0, 0);

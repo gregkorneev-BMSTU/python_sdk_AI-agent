@@ -240,3 +240,38 @@ td .muted { font-size: .76rem; }
   .service-grid { gap: 10px; }
   .chart-grid { padding-inline: 14px; }
 }
+
+.icon-context { border: 1.5px solid currentColor; border-radius: 50%; width: 14px; height: 14px; margin-right: 3px; }
+.icon-context::before { content: ""; position: absolute; width: 7px; height: 1.5px; background: currentColor; top: 12px; left: 9px; transform: rotate(45deg); }
+.icon-merge::before { content: "⇉"; font: 20px/15px ui-monospace, monospace; }
+.run-options { margin: 12px 0; }
+.inline-choice { display: flex !important; align-items: center; color: var(--muted); line-height: 1.45; font-weight: 500; margin: 12px 0 !important; }
+.inline-choice[hidden] { display: none !important; }
+.inline-choice input { width: 16px; height: 16px; min-height: 0; flex: none; margin: 0 6px 0 0; accent-color: var(--accent); }
+.dag-graph { padding: 14px 18px; border-bottom: 1px solid var(--line); background: var(--surface-soft); }
+.dag-branch { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 7px; text-align: center; }
+.dag-branch strong { display: block; padding: 7px 3px; font-size: .79rem; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); }
+.dag-branch strong + strong { margin-top: 7px; }
+.dag-branch span { color: var(--subtle); line-height: 2; }
+.dag-branch [data-state="succeeded"] { background: var(--good-bg); color: var(--good); }
+.dag-branch [data-state="failed"] { background: var(--bad-bg); color: var(--bad); }
+.dag-branch [data-state="running"] { color: var(--accent); background: var(--accent-wash); }
+.dag-graph p { margin-top: 7px; font-size: .77rem; text-align: center; }
+.dag-stages .stage::after { display: none; }
+#checkpoint { justify-items: start; gap: 9px; }
+#dashboard-models, #dashboard-embedding, #history, #episodes, #candidates { overflow-wrap: anywhere; }
+#dashboard-engine { margin: 9px 0 4px; }
+.context-title { margin: 0; padding: 15px 20px 6px; font-size: .94rem; color: var(--ink); }
+.budget-note { margin: 0; padding: 0 20px 14px; line-height: 1.6; }
+.candidate { padding-top: 13px; border-top: 1px solid var(--line); margin-top: 12px; }
+.candidate p { margin: 6px 0; }
+.form-actions { flex-wrap: wrap; }
+#advanced-results .chart { max-width: 860px; margin: 16px auto; }
+#advanced-results .chart figcaption { text-align: center; }
+#advanced-results .table-wrap { max-height: 420px; }
+#advanced-results thead { position: sticky; top: 0; }
+@media (max-width: 870px) {
+  .dag-graph { padding-inline: 9px; }
+  .dag-branch { gap: 4px; }
+  .dag-branch strong { font-size: .71rem; }
+}

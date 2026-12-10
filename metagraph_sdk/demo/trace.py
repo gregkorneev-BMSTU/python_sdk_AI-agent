@@ -17,6 +17,7 @@ _OPERATIONS = {
 }
 _AXES = ("agentId", "userId", "sessionId", "taskId")
 _KINDS = {kind.value for kind in MemoryKind}
+_ACTION = ContextVar("demo_action", default=None)
 _RUN_ID: ContextVar[Optional[str]] = ContextVar("demo_run_id", default=None)
 
 
@@ -27,6 +28,15 @@ def trace_run(run_id: str):
         yield
     finally:
         _RUN_ID.reset(token)
+
+
+@contextmanager
+def trace_action(action):
+    token = _ACTION.set(action)
+    try:
+        yield
+    finally:
+        _ACTION.reset(token)
 
 
 def _request_summary(body):
@@ -46,6 +56,8 @@ def _request_summary(body):
             result[field + "Characters"] = len(body[field])
     if "tags" in body:
         result["tagCount"] = len(body["tags"])
+        if "workflow-checkpoint" in body["tags"]:
+            result["checkpoint"] = True
     if "key" in body:
         result["named"] = True
     return result
@@ -58,8 +70,8 @@ def _item_summary(item):
         result["memoryKind"] = kind
     if item.get("status") == "Healthy":
         result["status"] = "Healthy"
-    if item.get("engine") == "InMemoryMock":
-        result["engine"] = "InMemoryMock"
+    if item.get("engine") in ("InMemoryMock", "SQLiteMock"):
+        result["engine"] = item["engine"]
     return result
 
 
@@ -109,7 +121,7 @@ class TracingMetagraphClient(MetagraphClient):
             duration_ms = round((perf_counter() - started) * 1000, 3)
             with self._trace_lock:
                 self._trace.append({
-                    "id": self._next_id, "run_id": _RUN_ID.get(), "operation": operation,
+                    "id": self._next_id, "run_id": _RUN_ID.get(), "operation": operation, "action": _ACTION.get(),
                     "method": method, "route": path, "status": actual_status,
                     "duration_ms": duration_ms, "request": _request_summary(body),
                     "response": _response_summary(result), "error": error_name,
