@@ -89,3 +89,15 @@ class ConsolidationTests(unittest.TestCase):
                 finally:
                     release.set()
                 self.assertLess(confirmation.result().revision, other.result().revision)
+
+    def test_batch_is_bounded_before_mutation(self):
+        from metagraph_sdk.agents.memory import MemoryAccessError
+        with running_mock() as client:
+            c = rules(client)
+            for _ in range(100):
+                c.observe("full", "day", "Monday")
+            head = client.get_head_revision()
+            with self.assertRaises(MemoryAccessError):
+                c.observe("full", "day", "Tuesday")
+            self.assertEqual(client.get_head_revision(), head)
+            self.assertEqual(len(c.analyze("full")[0].sources), 100)

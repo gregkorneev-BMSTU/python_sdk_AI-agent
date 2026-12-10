@@ -61,6 +61,8 @@ class MemoryConsolidator:
     def observe(self, batch: str, subject: str, value: str) -> MemoryItem:
         content = json.dumps([_text(subject), _text(value)], ensure_ascii=False)
         with _REVIEW_LOCK:
+            if len(self.episodes(batch)) >= _LIMIT:
+                raise MemoryAccessError("Observation batch is full. Start a new group")
             return self.memory.write(self.scope.agent_id, MemoryKind.EPISODIC, content,
                                      tag="observation:" + _text(batch))
 

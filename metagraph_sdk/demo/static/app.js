@@ -490,7 +490,9 @@ async function searchMemory() {
       feedback("memory-feedback", `Выбрано ${items.length}. Причины отбора доступны в разделе «Контекст».`);
     }
     if (!items.length) {
-      target.textContent = "В этой координате записей не найдено.";
+      target.textContent = diagnostics?.excluded?.length
+        ? "Все найденные записи исключены. Причины доступны в разделе «Контекст»."
+        : "В этой координате записей не найдено.";
       return;
     }
     const rows = items.map((record, i) => [

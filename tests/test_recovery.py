@@ -194,3 +194,25 @@ class RecoveryTests(unittest.TestCase):
                     release.set()
                 self.assertEqual(future.result(timeout=5).run_id, run_id)
             self.assertEqual(model.calls, 2)
+
+
+class RestartRecoveryTests(unittest.TestCase):
+    def test_resume_after_storage_process_restart(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from test_persistent_mock import _process
+
+        planner, reviewer = Intermittent(), Intermittent(True)
+        with TemporaryDirectory() as directory:
+            database = Path(directory)/"state.sqlite"
+            with _process(database) as client:
+                engine = WorkflowEngine(client, planner, roles=demo_roles(), models={"reviewer": reviewer})
+                with self.assertRaises(WorkflowError) as caught:
+                    engine.run("request", **SCOPE)
+                failure = caught.exception
+            with _process(database) as reopened:
+                engine = WorkflowEngine(reopened, planner, roles=demo_roles(), models={"reviewer": reviewer})
+                result = engine.resume(failure.run_id, **SCOPE)
+                self.assertEqual(result.steps[-1].predecessors,
+                                 tuple(step.record for step in failure.completed_steps))
+                self.assertEqual((planner.calls, reviewer.calls), (1, 2))

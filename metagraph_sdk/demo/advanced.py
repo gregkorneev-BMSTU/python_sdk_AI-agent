@@ -80,8 +80,6 @@ def review(client, scope, batch, action, document):
     """Do not accept client-supplied evidence. Bind approval to the complete current review."""
     consolidator = MemoryConsolidator(RunMemory(client, scope, uuid4().hex), "planner")
     if action == "observe":
-        if len(consolidator.episodes(batch)) >= 100:
-            raise ValueError("Start a new group")
         consolidator.observe(batch, document.get("subject"), document.get("value"))
     if action == "confirm":
         candidate = next((c for c in consolidator.analyze(batch) if _fingerprint(c) == document.get("token")), None)

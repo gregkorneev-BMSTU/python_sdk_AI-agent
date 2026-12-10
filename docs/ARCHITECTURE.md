@@ -40,8 +40,8 @@ flowchart LR
 | Multi-Agent Workflow | `AgentWorkflow` упорядочивает роли, передаёт контекст через память и возвращает общий результат либо `WorkflowError` с диагностикой. CLI использует три роли, прежний вызов `AgentWorkflow(client, model)` — Planner и Reviewer. [Оркестрация](../metagraph_sdk/agents/workflow.py) |
 | LLM Adapters | Ядро принимает провайдеры с `ChatModel.complete`. `complete_with_metadata` добавляет метаданные, когда провайдер их предоставляет. Ollama принимает модель, температуру, лимит генерации и тайм-аут. [Адаптеры](../metagraph_sdk/agents/chat.py) |
 | Mock Storage | Локальный HTTP-сервер с фикстурами, снимками и проверяемым поведением операций. [Политика мока](decisions/0003-mock-integrity-and-json.md) |
-| Web Demo | `DemoRequestHandler` обслуживает локальный HTTP и статические страницы. `DemoApplication` запускает `AgentWorkflow` в одном фоновом потоке, отдаёт статусы ролей и вызывает SDK для просмотра памяти. [Запуск](../README.md#веб-демо) |
-| Research Benchmarks | Стенд A/B/C сохраняет наблюдения для офлайн-пересчёта. Веб-демо включает копии опубликованных графиков и выборку метрик из `analysis.json`. [Опубликованные измерения](research/RESULTS.md) |
+| Web Demo | `DemoRequestHandler` обслуживает локальный HTTP и статические страницы. `DemoApplication` запускает `WorkflowEngine` или `AgentWorkflow` в фоновом потоке, отдаёт статусы ролей и вызывает SDK для просмотра памяти. [Запуск](../README.md#веб-демо) |
+| Research Benchmarks | Стенд A/B/C сохраняет наблюдения для офлайн-пересчёта. Веб-демо включает копии опубликованных графиков и метрики SDK-03B из `analysis.json` и [RESEARCH-02](research/advanced-memory/RESULTS.md) из `advanced.json`. [Опубликованные измерения](research/RESULTS.md) |
 | Automated Tests | `unittest` проверяет контракт, Mock-сервер, изоляцию, адаптеры и маршруты демо через loopback. Реальная LLM проверяется отдельным сквозным запуском. [Проверки DEMO-01](reports/DEMO-01.md#результаты-проверок) |
 
 ## SDK-05 · Прикладные компоненты
