@@ -55,3 +55,37 @@ class ConsolidationTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     c.confirm(row, replace=True, **REVIEW)
             self.assertIsNone(c.current("room"))
+
+    def test_observation_waits_for_publication_in_same_process(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+        from unittest.mock import patch
+
+        with running_mock() as client, ThreadPoolExecutor(2) as pool:
+            c = rules(client)
+            for _ in range(2):
+                c.observe("batch", "day", "Monday")
+            candidate, = c.analyze("batch")
+            writing, release, started = Event(), Event(), Event()
+            original = client.put_memory
+
+            def intercept(scope, kind, *args, **kwargs):
+                if kind.value == "Semantic":
+                    writing.set()
+                    self.assertTrue(release.wait(5))
+                return original(scope, kind, *args, **kwargs)
+
+            def conflict():
+                started.set()
+                return rules(client).observe("batch", "day", "Friday")
+
+            with patch.object(client, "put_memory", side_effect=intercept):
+                confirmation = pool.submit(c.confirm, candidate, **REVIEW)
+                self.assertTrue(writing.wait(5))
+                other = pool.submit(conflict)
+                try:
+                    self.assertTrue(started.wait(5))
+                    self.assertFalse(other.done())
+                finally:
+                    release.set()
+                self.assertLess(confirmation.result().revision, other.result().revision)

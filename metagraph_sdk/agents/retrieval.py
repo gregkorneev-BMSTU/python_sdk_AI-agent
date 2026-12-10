@@ -136,15 +136,34 @@ def retrieve(
     active = []
     seen_ids = set()
     seen_facts = set()
+    checked = {}
     for item in items[:policy.candidate_limit]:
         if policy.strategy == "exact" and query.casefold() not in item.content.casefold():
             raise MemoryAccessError("Storage returned a non-matching exact result")
         facts = {t for t in item.tags if t.startswith(("fact:", "rule:"))}
         reason = exclusion_reason(item)
+        if policy.strategy == "exact" and not reason:
+            # queryText can hide a newer version whose wording has changed.
+            for fact in sorted(facts):
+                key = (item.memory_kind, fact)
+                if key not in checked:
+                    versions = memory.recall(
+                        agent_id, MemoryKind(item.memory_kind), tags=(fact,),
+                        limit=policy.candidate_limit, revision=revision,
+                    )
+                    truncated |= len(versions) == policy.candidate_limit
+                    checked[key] = max((v.revision for v in versions if "unverified" not in v.tags),
+                                       default=None)
+                if checked[key] != item.revision:
+                    reason = "superseded"
+                    break
         if item.id in seen_ids or facts & seen_facts:
             reason = "superseded"
-        seen_ids.add(item.id)
-        seen_facts.update(facts)
+        # A proposal cannot retire a confirmed fact. A confirmed expiry or
+        # archive still prevents obsolete versions from resurfacing.
+        if "unverified" not in item.tags:
+            seen_ids.add(item.id)
+            seen_facts.update(facts)
         if reason:
             excluded.append(Candidate(item).decision(reason))
         else:

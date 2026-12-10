@@ -212,3 +212,22 @@ class RetrievalTests(unittest.TestCase):
                 AgentWorkflow(client, MockChatModel(), context_builder=blocked).run("needle", **asdict(SCOPE))
             self.assertEqual(error.exception.stage, "context")
             self.assertIsInstance(error.exception.__cause__, ContextBudgetError)
+
+
+class FactEligibilityTests(unittest.TestCase):
+    def test_unverified_proposal_does_not_supersede_a_confirmed_fact(self):
+        confirmed = item("Friday", tags=("fact:deadline", "important"))
+        proposal = item("Monday", 2, ("fact:deadline", "unverified"))
+        result = ContextBuilder().select(memory(proposal, confirmed), "a", SEM, "deadline")
+        self.assertEqual(result.recalled, (confirmed,))
+        self.assertEqual(result.diagnostics.excluded[0].reason, "unverified")
+
+    def test_exact_matching_also_checks_nonmatching_newer_versions(self):
+        with running_mock() as client:
+            run = RunMemory(client, SCOPE, "study")
+            builder = ContextBuilder(RetrievalPolicy(strategy="exact"))
+            old = client.put_memory(SCOPE.for_agent("a"), SEM, "Friday", tags=["fact:deadline"])
+            client.put_memory(SCOPE.for_agent("a"), SEM, "Monday", tags=["fact:deadline"])
+            self.assertEqual(builder.select(run, "a", SEM, "Friday").recalled, ())
+            historical = builder.select(run, "a", SEM, "Friday", revision=old.revision)
+            self.assertEqual(historical.recalled, (old,))

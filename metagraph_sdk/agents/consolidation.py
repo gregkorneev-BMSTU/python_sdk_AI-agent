@@ -60,8 +60,9 @@ class MemoryConsolidator:
 
     def observe(self, batch: str, subject: str, value: str) -> MemoryItem:
         content = json.dumps([_text(subject), _text(value)], ensure_ascii=False)
-        return self.memory.write(self.scope.agent_id, MemoryKind.EPISODIC, content,
-                                 tag="observation:" + _text(batch))
+        with _REVIEW_LOCK:
+            return self.memory.write(self.scope.agent_id, MemoryKind.EPISODIC, content,
+                                     tag="observation:" + _text(batch))
 
     def episodes(self, batch: str) -> list[MemoryItem]:
         items = self.memory.recall(self.scope.agent_id, MemoryKind.EPISODIC,

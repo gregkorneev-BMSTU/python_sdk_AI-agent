@@ -36,6 +36,8 @@ class _Job:
 class WorkflowEngine(RoleRunner):
     """Run pure or explicitly replay-safe roles, publishing only validated artifacts."""
 
+    reject_truncated = True
+
     def __init__(
         self, client: MemoryClient, model: ChatModel, *, roles: Sequence[AgentRole],
         models: Optional[Mapping[str, ChatModel]] = None, context_builder: Optional["ContextBuilder"] = None,

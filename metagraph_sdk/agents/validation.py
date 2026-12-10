@@ -3,6 +3,7 @@
 import json
 import math
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 from typing import Any, Callable, Optional, Protocol
 
 from .chat import GenerationMetadata
@@ -44,7 +45,12 @@ def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 def _finite(value: str) -> float:
     number = float(value)
-    if not math.isfinite(number):
+    # Reject silent rounding before a domain predicate or integer check.
+    try:
+        exact = math.isfinite(number) and Decimal(value) == Decimal(str(number))
+    except InvalidOperation:
+        exact = False
+    if not exact:
         raise OutputValidationError("number")
     return number
 

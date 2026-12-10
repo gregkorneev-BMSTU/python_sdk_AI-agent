@@ -139,3 +139,29 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(payload["options"]["num_predict"], 40)
         self.assertIsNone(model.response_format)
         self.assertEqual(model.max_tokens, 256)
+
+
+class PublicationTests(unittest.TestCase):
+    def test_decimal_rounding_does_not_bypass_schema(self):
+        validator = JsonValidator({"type": "integer", "maximum": 1})
+        validator.validate("1.0")
+        for value in ("1.00000000000000001", "1e-9999"):
+            with self.assertRaises(OutputValidationError):
+                validator.validate(value)
+
+    def test_note_collision_and_truncation_are_not_published(self):
+        class Short:
+            def complete_with_metadata(self, messages):
+                return ChatResult("partial", GenerationMetadata("test", "short", done_reason="length"))
+
+        with running_mock() as client:
+            model = Script("never")
+            role = replace(ROLE, compute=lambda context: {"note": "computed"}, validator=None)
+            with self.assertRaises(WorkflowError) as caught:
+                WorkflowEngine(client, model, roles=[role], models={"verify": model}).run("a", **SCOPE)
+            self.assertEqual(caught.exception.attempts[0].reason, "reserved_note")
+            self.assertFalse(model.inputs)
+            with self.assertRaises(WorkflowError) as caught:
+                WorkflowEngine(client, Short(), roles=[replace(ROLE, validator=None)]).run("b", **SCOPE)
+            self.assertEqual(caught.exception.attempts[0].reason, "truncated")
+            self.assertEqual(client.search_memory(MemoryScope("verify", **SCOPE)), [])

@@ -124,6 +124,7 @@ def error_category(error: Exception, stage: str = "execute") -> str:
 
 
 _FEEDBACK = {
+    "truncated": "Finish the answer within the output limit.",
     "empty": "Return a nonempty answer.",
     "encoding": "Return valid UTF-8 text.",
     "number": "Use finite numbers only.",
@@ -139,6 +140,8 @@ _FEEDBACK = {
 
 class RoleRunner:
     """Keep exact handoff outside retrieval and computation outside generation retries."""
+
+    reject_truncated = False
 
     def __init__(
         self, model: ChatModel, roles: Sequence[AgentRole], models: Optional[Mapping[str, ChatModel]],
@@ -196,6 +199,9 @@ class RoleRunner:
         computed = None
         if role.compute is not None:
             computed = role.compute(context)
+            if model is not None and isinstance(computed, dict) and "note" in computed:
+                attempts.append(Attempt(1, "validation", "reserved_note"))
+                raise OutputValidationError("reserved_note")
             try:
                 if not isinstance(computed, dict):
                     raise TypeError("Expected a mapping result")
@@ -229,6 +235,10 @@ class RoleRunner:
                         attempts.append(Attempt(number, error_category(error), type(error).__name__))
                         raise
                     metadata = answer.metadata
+                    if metadata and metadata.done_reason == "length" and (
+                        self.reject_truncated or role.validator is not None
+                    ):
+                        raise OutputValidationError("truncated")
                     content = answer.content
                 if computed is not None:
                     payload = computed if model is None else {**computed, "note": content}
