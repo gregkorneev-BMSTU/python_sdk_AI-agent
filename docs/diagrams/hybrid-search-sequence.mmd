@@ -1,0 +1,30 @@
+---
+title: Гибридный поиск с Ollama
+---
+sequenceDiagram
+    participant B as ContextBuilder
+    participant R as retrieval.retrieve
+    participant M as RunMemory
+    participant E as EmbeddingCache
+    participant O as OllamaEmbeddingProvider
+    B->>R: strategy = hybrid
+    loop По каждому запрошенному типу
+        R->>M: recall · координата, теги, лимит, снимок
+        M->>M: Для Working обязателен тег запуска
+        M-->>R: Проверенная выборка SDK
+    end
+    R->>R: Общий лимит, актуальность, версии фактов
+    opt Есть допустимые записи
+        R->>E: similarities(provider, query, items)
+        E->>O: identity · GET /api/tags
+        O-->>E: Модель, digest и параметры
+        E->>E: Проверить ключи LRU в каждой координате
+        E->>O: embed · запрос и документы без вектора
+        O->>O: Пакеты POST /api/embed
+        O-->>E: Векторы в порядке запроса
+        E->>E: Проверить нормы, размерности и стабильность модели
+        E-->>R: Косинусная близость
+    end
+    R->>R: Жаккар и RRF по позициям двух списков
+    R->>R: Бонусы типа, важности и свежести
+    R-->>B: Ранги, исключения, усечение и задержки

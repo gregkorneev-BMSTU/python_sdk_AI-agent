@@ -1,37 +1,31 @@
 ---
-title: Компоненты демонстрационного прототипа
+title: Границы SDK, исполнения и памяти
 ---
 flowchart TB
-    Browser["«компонент»<br/>Браузер"] -->|локальный HTTP к DemoHTTPServer| Demo
-
-    subgraph Demo["Демонстрационное приложение"]
-        Web["«компонент»<br/>DemoHTTPServer"]
-        Application["«компонент»<br/>DemoApplication"]
-        CLI["«компонент»<br/>Агентный CLI"]
-        Workflow["«компонент»<br/>AgentWorkflow и AgentRole"]
-        Memory["«компонент»<br/>RunMemory"]
-        Web --> Application
-        Application --> Workflow
-        CLI --> Workflow
-        Workflow --> Memory
+    Web["Локальное демо<br/>DemoApplication"] --> Legacy
+    Web --> Engine
+    Web --> Rules
+    subgraph Runtime["metagraph_sdk.agents"]
+        Legacy["AgentWorkflow"] --> Runner
+        Engine["WorkflowEngine<br/>планировщик DAG"] --> Runner["RoleRunner<br/>контекст и валидация"]
+        Engine --> CP["Checkpoint"]
+        Runner --> Chat["ChatModel"]
+        Runner --> Builder["ContextBuilder"]
+        Runner -->|handoff| Memory
+        Builder --> Rank["retrieval.retrieve"]
+        Rank --> Vectors["EmbeddingCache<br/>EmbeddingProvider"]
+        Rank --> Memory["RunMemory"]
+        Rules["MemoryConsolidator"] --> Memory
+        CP --> Memory
     end
-
-    subgraph SDK["Разработанный Python SDK"]
-        Client["«компонент»<br/>MetagraphClient"]
-        Models["«компонент»<br/>Модели и проверка JSON"]
-        Client --> Models
-    end
-
-    Adapters["«компонент» · адаптеры ChatModel<br/>OllamaModel / MockChatModel"]
-
-    Application -->|публичные операции SDK| SDK
-    Memory -->|MemoryClient| SDK
-    Workflow -->|ChatModel| Adapters
-    Adapters -->|HTTP только в режиме Ollama| Ollama["«внешний сервис»<br/>Ollama"]
-    Client -->|OpenAPI · HTTP/JSON| Mock["«компонент»<br/>Mock-сервер"]
-    Mock -.->|будущая замена по OpenAPI| Real["«вне прототипа»<br/>Реальное хранилище"]
-
-    classDef external fill:#fff8e9,stroke:#ac7d3e,color:#593b1b
+    Chat -->|OllamaModel| Ollama["Ollama · опционально"]
+    Vectors -->|OllamaEmbeddingProvider| Ollama
+    Memory -->|MemoryClient| SDK["MetagraphClient<br/>HTTP и проверка DTO"]
+    Rules -->|put_memory| SDK
+    SDK -->|OpenAPI| Mock["MockHTTPServer<br/>MockStore"]
+    Mock -->|опционально| Disk[("SQLiteState")]
+    SDK -.->|будущий сервис| Real["Метаграфовое хранилище"]
+    classDef extra fill:#e9f4f3,stroke:#5c8a86,color:#173b39
     classDef future fill:#fff,stroke:#74859c,stroke-dasharray:5 4,color:#485a72
-    class Ollama external
+    class Ollama,Disk extra
     class Real future

@@ -1,0 +1,22 @@
+---
+title: Жизненный цикл фактов и границы забывания
+---
+flowchart TB
+    Episodes["Episodic · наблюдения"] --> Analyze["MemoryConsolidator<br/>analyze"]
+    Analyze -->|разные значения| Conflict["Конфликт"]
+    Analyze -->|одно наблюдение| Hypothesis["Гипотеза"]
+    Analyze -->|повторяющиеся наблюдения| Review["Кандидат или замена"]
+    Analyze -->|правило совпадает| Current["Действующее правило"]
+    Review -->|confirm с основанием| Semantic["Semantic · именованное знание"]
+    Current --> Check
+    Semantic --> Check{"exclusion_reason"}
+    Check -->|архив, замена, срок или нет проверки| Hidden["Исключить из активного контекста"]
+    Check -->|актуально| Rank["Оценка, важность и свежесть"]
+    Rank --> Select["Порог, дубликаты, top_k и бюджет"]
+    Select -->|помещается| Context["Контекст роли со ссылками"]
+    Select -->|пропуск| Omit["Только причина в диагностике"]
+    Semantic -->|обновление того же ключа| Old["Старый снимок остаётся доступен<br/>search_memory с revision"]
+    classDef success fill:#e9f4f3,stroke:#5c8a86,color:#173b39
+    classDef warning fill:#fff8e9,stroke:#ac7d3e,color:#593b1b
+    class Semantic,Current,Context success
+    class Conflict,Hypothesis,Hidden,Omit warning

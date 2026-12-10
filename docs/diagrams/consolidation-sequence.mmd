@@ -1,0 +1,31 @@
+---
+title: Проверка наблюдений перед записью знания
+---
+sequenceDiagram
+    actor U as Оператор
+    participant C as MemoryConsolidator
+    participant M as RunMemory
+    participant S as MetagraphClient
+    loop Наблюдения одной области
+        U->>C: observe(batch, subject, value)
+        C->>M: write · Episodic
+        M-->>C: Эпизод с ID и ревизией
+    end
+    U->>C: analyze(batch)
+    C->>M: episodes · recall по тегу серии
+    M-->>C: Эпизоды в координате агента
+    C->>C: Группировка по предмету и значению
+    C->>M: current · recall по тегу rule
+    M-->>C: Текущее правило, если есть
+    C-->>U: Кандидаты, источники и альтернативы
+    U->>C: confirm(candidate, author, reason, replace)
+    C->>C: Повторить анализ и проверить область
+    alt Конфликт, гипотеза или устаревшая проверка
+        C-->>U: Отказ без записи
+    else Дубликат
+        C-->>U: Действующая запись
+    else Подтверждение или явная замена
+        C->>S: put_memory · Semantic, ключ, автор и происхождение
+        S-->>C: Запись новой ревизии
+        C-->>U: Проверенное знание
+    end

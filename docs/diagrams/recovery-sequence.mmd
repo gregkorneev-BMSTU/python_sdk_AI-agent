@@ -1,0 +1,36 @@
+---
+title: Возобновление запуска без слепого повтора записи
+---
+sequenceDiagram
+    actor U as Приложение
+    participant E as WorkflowEngine
+    participant C as Checkpoint
+    participant M as RunMemory
+    U->>E: resume(run_id, user_id, session_id, task_id)
+    E->>E: claim · исключить конкурента в этом процессе
+    E->>C: read(memory, graph, version)
+    C->>M: recall · Working, workflow-checkpoint, run
+    M-->>C: Именованный снимок
+    C->>C: Сверка контрольной суммы, области, версии и графа
+    E->>C: restore(roles)
+    loop Роли в топологическом порядке
+        alt completed или writing
+            C->>M: recall · найти единственный результат
+            C->>C: Сверить хеш, границы ревизий и входы
+            C->>M: handoff · точный снимок результата
+            C->>C: Повторно проверить выход роли
+        else Незавершённая роль
+            C->>C: Проверить допустимость повтора
+            C->>M: Исключить результат без намерения записи
+        end
+    end
+    alt Неоднозначные или несовместимые данные
+        C-->>E: RecoveryConflict
+        E-->>U: Восстановление остановлено
+    else Проверка пройдена
+        C-->>E: Подтверждённые StepResult
+        opt Запуск ещё не завершён
+            E->>E: _drive · только оставшиеся шаги
+        end
+        E-->>U: EngineResult с прежним run_id
+    end
