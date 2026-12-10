@@ -1,7 +1,6 @@
 """Load and model preflight, separate from evaluation."""
 import json
 import platform
-import resource
 import sys
 from dataclasses import asdict
 from time import perf_counter
@@ -23,6 +22,8 @@ def inventory():
 
 
 def pilot():
+    import resource
+
     data = inventory()
     data["load"] = []
     with benchmark_memory("C") as store:
