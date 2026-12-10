@@ -14,9 +14,13 @@ from metagraph_sdk.agents import (
     WorkflowError, demo_roles,
 )
 from metagraph_sdk.agents.chat import complete_with_metadata
-from metagraph_sdk.agents.memory import RunScope
+from metagraph_sdk.agents.memory import MemoryAccessError, RunMemory, RunScope
+from metagraph_sdk.agents.engine import WorkflowEngine
+from metagraph_sdk.agents.embeddings import EmbeddingCache, EmbeddingError
+from metagraph_sdk.agents.checkpoint import RecoveryConflict
 
-from .trace import TracingMetagraphClient, trace_run
+from .advanced import EMBEDDING, STRATEGIES, context_builder, graph_roles, record_meta, review
+from .trace import TracingMetagraphClient, trace_action, trace_run
 
 
 DEFAULT_TASK = "Составь план отчёта о ходе проекта «Запуск Q4»."
@@ -56,7 +60,8 @@ def _revision(document, field):
     value = document.get(field)
     if value is None or value == "":
         return None
-    if len(value) > 20 or not value.isascii() or not value.isdecimal() or int(value) >= 2**64:
+    if (not isinstance(value, str) or len(value) > 20 or not value.isascii()
+            or not value.isdecimal() or int(value) >= 2**64):
         raise DemoHTTPError(400, f"Поле {field} должно быть целым числом от 0 до 2⁶⁴−1.")
     return int(value)
 
@@ -69,11 +74,17 @@ class DemoStep:
     recalled: tuple[MemoryItem, ...] = ()
     predecessors: tuple[MemoryItem, ...] = ()
     metadata: Optional[GenerationMetadata] = None
+    dependencies: tuple[str, ...] = ()
+    diagnostics: Optional[dict] = None
+    attempts: tuple = ()
 
     def apply_result(self, step: StepResult) -> None:
         self.status = "succeeded"
         self.record = step.record
-        self.recalled = step.recalled
+        if step.diagnostics or not self.diagnostics:
+            self.recalled = step.recalled
+            self.diagnostics = asdict(step.diagnostics) if step.diagnostics else None
+        self.attempts = step.attempts
         self.predecessors = step.predecessors
         self.metadata = step.metadata
 
@@ -89,15 +100,25 @@ class DemoRun:
     workflow_run_id: Optional[str] = None
     steps: list[DemoStep] = field(default_factory=lambda: [DemoStep(agent) for agent in AGENTS])
     error: Optional[dict] = None
+    schedule: str = "legacy"
+    legacy_recall: bool = False
+    strategy: str = "recent"
+    embedding: str = "offline"
+    budget: int = 4096
+    validation_demo: bool = False
+    checkpoint: Optional[dict] = None
+    resumes: int = 0
 
     def summary(self) -> dict:
         return {
             "id": self.id, "status": self.status, "mode": self.mode, "model": self.model,
             "task": self.task, "scope": asdict(self.scope), "workflow_run_id": self.workflow_run_id,
+            "schedule": self.schedule, "strategy": self.strategy, "budget": self.budget,
+            "embedding": self.embedding, "validation_demo": self.validation_demo,
         }
 
     def step(self, agent_id: str) -> DemoStep:
-        return self.steps[AGENTS.index(agent_id)]
+        return next(step for step in self.steps if step.agent_id == agent_id)
 
 
 class _ObservedModel:
@@ -114,7 +135,8 @@ class _ObservedModel:
 
 
 class _ObservedMemory:
-    def __init__(self, client, on_write):
+    def __init__(self, client, on_write, run):
+        self.run = run
         self.client = client
         self.on_write = on_write
 
@@ -124,7 +146,9 @@ class _ObservedMemory:
         return record
 
     def search_memory(self, *args, **kwargs):
-        return self.client.search_memory(*args, **kwargs)
+        # Context variables do not automatically cross a ThreadPoolExecutor boundary.
+        with trace_run(self.run.id), trace_action("resume" if self.run.resumes else "workflow"):
+            return self.client.search_memory(*args, **kwargs)
 
 
 class DemoApplication:
@@ -134,6 +158,7 @@ class DemoApplication:
         self.client = client
         self.ollama_port = ollama_port
         self.model_timeout = model_timeout
+        self._cache = EmbeddingCache()
         self._lock = Lock()
         self._runs: OrderedDict[str, DemoRun] = OrderedDict()
         self._active: Optional[DemoRun] = None
@@ -169,15 +194,16 @@ class DemoApplication:
         try:
             health = self.client.get_health()
             mock = {"status": "online" if health["status"] == "Healthy" else "offline",
-                    "revision": health["headRevision"]}
+                    "revision": health["headRevision"], "engine": health["engine"]}
         except MetagraphError:
             mock = {"status": "offline", "revision": None}
         ollama = self._ollama()
         models = ollama["models"]
-        default_model = DEFAULT_MODEL if DEFAULT_MODEL in models else next(iter(models), None)
+        default_model = DEFAULT_MODEL if DEFAULT_MODEL in models else next((m for m in models if m != EMBEDDING), None)
         with self._lock:
             return {
                 "mock": mock, "ollama": ollama, "default_model": default_model,
+                "embedding": {"model": EMBEDDING, "installed": EMBEDDING in models},
                 "default_task": DEFAULT_TASK, "scope": asdict(DEFAULT_SCOPE),
                 "active_run": asdict(self._active) if self._active else None,
                 "recent_runs": [run.summary() for run in reversed(self._runs.values())],
@@ -190,17 +216,35 @@ class DemoApplication:
                 raise DemoHTTPError(404, "Запуск не найден.")
             return asdict(run)
 
+    def _options(self, document):
+        strategy = document.get("strategy", "recent")
+        embedding = document.get("embedding", "offline")
+        budget = document.get("budget", 4096)
+        if type(budget) is not int or not 0 <= budget <= 16384:
+            raise DemoHTTPError(400, "Бюджет памяти должен составлять от 0 до 16384 байт.")
+        if strategy not in STRATEGIES or embedding not in ("offline", "ollama"):
+            raise DemoHTTPError(400, "Проверьте стратегию и провайдер векторизации.")
+        if strategy in ("semantic", "hybrid") and embedding == "ollama" and EMBEDDING not in self._ollama()["models"]:
+            raise DemoHTTPError(503, "Модель векторизации недоступна. Выберите локальный тестовый режим.")
+        return strategy, budget, embedding
+
     def start_run(self, document: dict) -> dict:
         task = required_text(document.get("task"), "task", 2000)
         scope = _scope(document)
         mode = document.get("mode", "deterministic")
+        schedule = document.get("schedule", "legacy")
+        invalid = document.get("validation_demo", False)
+        if (schedule not in ("legacy", "sequential", "parallel") or type(invalid) is not bool
+                or (invalid and schedule == "legacy")):
+            raise DemoHTTPError(400, "Выберите корректный режим графа.")
+        strategy, budget, embedding = self._options(document)
         model = None
         if mode == "ollama":
             model = required_text(document.get("model"), "model", 160)
             ollama = self._ollama()
             if ollama["status"] != "online":
                 raise DemoHTTPError(503, "Ollama недоступна. Выберите детерминированный режим или запустите Ollama.")
-            if model not in ollama["models"]:
+            if model == EMBEDDING or model not in ollama["models"]:
                 raise DemoHTTPError(400, "Выберите модель из списка установленных в Ollama.")
         elif mode != "deterministic":
             raise DemoHTTPError(400, "Выберите режим deterministic или ollama.")
@@ -208,18 +252,39 @@ class DemoApplication:
         with self._lock:
             if self._active is not None:
                 raise DemoHTTPError(409, "Дождитесь завершения текущего запуска.")
-            run = DemoRun(uuid4().hex, mode, model, task, scope)
+            roles = demo_roles() if schedule == "legacy" else graph_roles()
+            steps = [DemoStep(r.agent_id, dependencies=tuple(p for _, p in r.inputs)) for r in roles]
+            run = DemoRun(uuid4().hex, mode, model, task, scope, steps=steps, schedule=schedule,
+                          validation_demo=invalid, strategy=strategy, budget=budget, embedding=embedding,
+                          legacy_recall=schedule == "legacy" and "strategy" not in document)
             self._runs[run.id] = self._active = run
             while len(self._runs) > _MAX_RUNS:
                 self._runs.popitem(last=False)
-            worker = Thread(target=self._execute, args=(run,), name="demo-workflow", daemon=True)
-            try:
-                worker.start()
-            except RuntimeError:
-                self._active = None
-                del self._runs[run.id]
-                raise
-            return asdict(run)
+            return self._launch(run)
+
+    def resume(self, document):
+        run_id = required_text(document.get("id"), "id", 32)
+        scope = _scope(document)
+        with self._lock:
+            run = self._runs.get(run_id)
+            if run is None or run.scope != scope:
+                raise DemoHTTPError(404, "Запуск не найден в этой координате.")
+            if self._active or run.status != "failed" or not run.checkpoint:
+                raise DemoHTTPError(409, "Нужна контрольная точка остановленного DAG.")
+            run.resumes += 1
+            run.status, run.error = "queued", None
+            self._active = run
+            return self._launch(run)
+
+    def _launch(self, run):
+        worker = Thread(target=self._execute, args=(run,), name="demo-workflow", daemon=True)
+        try:
+            worker.start()
+        except RuntimeError as error:
+            self._active = None
+            run.status = "failed"
+            raise DemoHTTPError(503, "Не удалось запустить фоновый поток.") from error
+        return asdict(run)
 
     def _execute(self, run: DemoRun) -> None:
         def start(agent_id):
@@ -234,7 +299,13 @@ class DemoApplication:
                         (tag[4:] for tag in record.tags if tag.startswith("run:")), None,
                     )
                 agent_id = record.scope.agent_id
-                if agent_id in AGENTS:
+                if "workflow-checkpoint" in record.tags:
+                    checkpoint = json.loads(record.content)
+                    run.checkpoint = {"id": record.id, "revision": record.revision, "status": checkpoint["status"]}
+                    for name, node in checkpoint["nodes"].items():
+                        run.step(name).status = {"completed": "succeeded", "writing": "running"}.get(
+                            node["status"], node["status"])
+                elif agent_id in (*AGENTS, "analyst"):
                     step = run.step(agent_id)
                     step.record = record
                     step.status = "succeeded"
@@ -255,25 +326,39 @@ class DemoApplication:
                     run.model, f"http://127.0.0.1:{self.ollama_port}",
                     timeout=self.model_timeout, temperature=0,
                 )
-            roles = tuple(
-                replace(role, compute=observe_compute(role.compute)) if role.agent_id == "executor" else role
-                for role in demo_roles()
-            )
-            workflow = AgentWorkflow(
-                _ObservedMemory(self.client, on_write), model, roles=roles,
-                models={
-                    "planner": _ObservedModel(model, lambda: start("planner")),
-                    "reviewer": _ObservedModel(model, lambda: start("reviewer")),
-                },
-            )
-            with trace_run(run.id):
-                result = workflow.run(run.task, **asdict(run.scope))
+            observed = _ObservedMemory(self.client, on_write, run)
+            builder = context_builder(run.strategy, run.budget, run.embedding, self.ollama_port, self._cache)
+            with trace_run(run.id), trace_action("resume" if run.resumes else "workflow"):
+                if run.schedule == "legacy":
+                    roles = tuple(
+                        replace(role, compute=observe_compute(role.compute)) if role.agent_id == "executor" else role
+                        for role in demo_roles()
+                    )
+                    workflow = AgentWorkflow(
+                        observed, model, roles=roles, context_builder=None if run.legacy_recall else builder,
+                        models={name: _ObservedModel(model, lambda n=name: start(n)) for name in ("planner", "reviewer")},
+                    )
+                    result = workflow.run(run.task, **asdict(run.scope))
+                else:
+                    workflow = WorkflowEngine(
+                        observed, model, roles=graph_roles(run.validation_demo and not run.resumes),
+                        context_builder=builder, max_workers=2 if run.schedule == "parallel" else 1,
+                    )
+                    if run.resumes:
+                        result = workflow.resume(run.workflow_run_id, **asdict(run.scope))
+                    else:
+                        result = workflow.run(run.task, **asdict(run.scope))
         except WorkflowError as error:
             self._fail_run(run, error)
-        except Exception:
+        except Exception as error:
+            message = "Не удалось выполнить демонстрационный сценарий."
+            if isinstance(error, RecoveryConflict):
+                message = "Контрольная точка не прошла проверку. Повтор записи остановлен."
+            elif isinstance(error, EmbeddingError):
+                message = "Ошибка векторизации. Проверьте локальную модель Ollama."
             with self._lock:
                 run.status = "failed"
-                run.error = {"message": "Не удалось выполнить демонстрационный сценарий.",
+                run.error = {"message": message,
                              "role": "workflow", "stage": "runtime", "write_outcome_unknown": False}
                 self._active = None
         else:
@@ -285,7 +370,11 @@ class DemoApplication:
                 self._active = None
 
     def _fail_run(self, run: DemoRun, error: WorkflowError) -> None:
-        if isinstance(error.__cause__, ModelError):
+        if error.stage == "validation":
+            message = "Результат не прошёл валидацию и не записан. Проверьте причину в карточке роли."
+        elif isinstance(error.__cause__, EmbeddingError):
+            message = "Не удалось получить векторы локальной модели."
+        elif isinstance(error.__cause__, ModelError):
             message = "Модель не вернула доступный ответ. Проверьте Ollama или повторите в резервном режиме."
         else:
             message = "Не удалось завершить этап. Подтверждённые записи остаются в памяти."
@@ -295,8 +384,9 @@ class DemoApplication:
             run.workflow_run_id = error.run_id
             for step in error.completed_steps:
                 run.step(step.agent_id).apply_result(step)
-            if error.role in AGENTS:
+            if error.role in (*AGENTS, "analyst"):
                 run.step(error.role).status = "failed"
+                run.step(error.role).attempts = error.attempts
             run.status = "failed"
             run.error = {"message": message, "role": error.role, "stage": error.stage,
                          "write_outcome_unknown": error.write_outcome_unknown}
@@ -317,7 +407,7 @@ class DemoApplication:
     def get_memory(self, query: dict) -> dict:
         scope = _scope(query)
         agent_id = query.get("agent_id") or None
-        if agent_id is not None and agent_id not in (*AGENTS, "workflow"):
+        if agent_id is not None and agent_id not in (*AGENTS, "analyst", "workflow"):
             raise DemoHTTPError(400, "Выберите известного агента.")
         raw_kind = query.get("kind") or None
         try:
@@ -339,7 +429,7 @@ class DemoApplication:
                 return {"items": []}
             revision = before_revision - 1
         items = []
-        for agent in (agent_id,) if agent_id else (*AGENTS, "workflow"):
+        for agent in (agent_id,) if agent_id else (*AGENTS, "analyst", "workflow"):
             coordinate = scope.for_agent(agent)
             try:
                 records = self.client.search_memory(
@@ -354,4 +444,49 @@ class DemoApplication:
                          and (kind is None or record.memory_kind == kind)
                          and (item_id is None or record.id == item_id))
         items.sort(key=lambda item: item.revision, reverse=True)
-        return {"items": [asdict(item) for item in items[:_MEMORY_LIMIT]]}
+        items = items[:_MEMORY_LIMIT]
+        return {"items": [asdict(item) for item in items], "metadata": [record_meta(item) for item in items]}
+
+    def inspect_context(self, document):
+        scope = _scope(document)
+        agent = document.get("agent_id")
+        if agent not in (*AGENTS, "analyst", "workflow"):
+            raise DemoHTTPError(400, "Для ранжирования выберите одного агента.")
+        strategy, budget, embedding = self._options(document)
+        query = "" if strategy == "recent" else required_text(document.get("q"), "запрос", 200)
+        revision = _revision(document, "revision")
+        try:
+            kind = MemoryKind(document.get("kind"))
+        except (TypeError, ValueError) as error:
+            raise DemoHTTPError(400, "Неизвестный тип памяти.") from error
+        run_id = uuid4().hex
+        if kind == MemoryKind.WORKING:
+            run_id = required_text(document.get("run_id"), "run_id", 32)
+            with self._lock:
+                if not any(r.scope == scope and r.workflow_run_id == run_id for r in self._runs.values()):
+                    raise DemoHTTPError(404, "Выберите запуск этой координаты для поиска в Working.")
+        builder = context_builder(strategy, budget, embedding, self.ollama_port, self._cache)
+        try:
+            with trace_action("retrieval"):
+                result = builder.select(RunMemory(self.client, scope, run_id), agent, kind, query, revision=revision)
+        except EmbeddingError as error:
+            raise DemoHTTPError(503, "Ошибка векторизации. Проверьте модель или выберите тестовый режим.") from error
+        except (MemoryAccessError, ValueError, APIError) as error:
+            raise DemoHTTPError(400, "Проверьте координату, ревизию и бюджет.") from error
+        return {"items": [asdict(item) for item in result.recalled],
+                "metadata": [record_meta(item) for item in result.recalled],
+                "diagnostics": asdict(result.diagnostics), "embedding": embedding}
+
+    def consolidate(self, document):
+        action = document.get("action")
+        if action not in ("observe", "review", "confirm"):
+            raise DemoHTTPError(400, "Неизвестное действие.")
+        scope = _scope(document)
+        batch = required_text(document.get("batch"), "batch", 64)
+        with self._lock, trace_action("consolidation"):
+            if self._active is not None:
+                raise DemoHTTPError(409, "Дождитесь завершения запуска.")
+            try:
+                return review(self.client, scope, batch, action, document)
+            except (ValueError, MemoryAccessError, RecursionError) as error:
+                raise DemoHTTPError(409, "Проверьте поля и обновите список кандидатов перед подтверждением.") from error

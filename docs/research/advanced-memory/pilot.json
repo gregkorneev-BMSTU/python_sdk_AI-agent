@@ -1,0 +1,60 @@
+{
+  "models": {
+    "qwen3.5:4b": "7f3251fa6878a78a606bcb3c074283306e5ad2ea411a7774a9dd98a4bc7f2d13",
+    "qwen3:latest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "qwen3-embedding:0.6b": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d"
+  },
+  "ollama": "0.40.21",
+  "python": "3.12.16",
+  "system": "Darwin",
+  "machine": "arm64",
+  "load": [
+    {
+      "n": 10,
+      "seconds": 0.008238999998866348,
+      "peak_bytes": 33390592
+    },
+    {
+      "n": 50,
+      "seconds": 0.04827237499921466,
+      "peak_bytes": 35667968
+    },
+    {
+      "n": 100,
+      "seconds": 0.12704224999833968,
+      "peak_bytes": 41893888
+    }
+  ],
+  "generation": {
+    "qwen3.5:4b": {
+      "content": "Четверг",
+      "metadata": {
+        "provider": "ollama",
+        "model": "qwen3.5:4b",
+        "prompt_eval_count": 29,
+        "prompt_eval_cached_count": 0,
+        "eval_count": 4,
+        "total_duration_ns": 2740167167,
+        "load_duration_ns": 2553325917,
+        "prompt_eval_duration_ns": 79795334,
+        "eval_duration_ns": 92307334,
+        "done_reason": "stop"
+      }
+    },
+    "qwen3:latest": {
+      "content": "Среда.",
+      "metadata": {
+        "provider": "ollama",
+        "model": "qwen3:latest",
+        "prompt_eval_count": 39,
+        "prompt_eval_cached_count": 0,
+        "eval_count": 5,
+        "total_duration_ns": 2622339583,
+        "load_duration_ns": 2334539417,
+        "prompt_eval_duration_ns": 189468000,
+        "eval_duration_ns": 93628000,
+        "done_reason": "stop"
+      }
+    }
+  }
+}

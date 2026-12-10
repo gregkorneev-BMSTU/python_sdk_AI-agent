@@ -2,9 +2,11 @@
 
 from copy import deepcopy
 from dataclasses import dataclass, field
+from functools import wraps
 from http import HTTPStatus
 from threading import RLock
 
+from .persistence import SQLiteState
 from .query import execute_query
 from .state import (
     MockError,
@@ -46,13 +48,29 @@ class Transaction:
         self.events.append((event_type, entity_id, payload))
 
 
+def _mutation(operation):
+    @wraps(operation)
+    def mutate(self, *args, **kwargs):
+        if self.storage is None:
+            return operation(self, *args, **kwargs)
+        with self.lock, self.storage.mutation(self):
+            return operation(self, *args, **kwargs)
+
+    return mutate
+
+
 class MockStore:
-    def __init__(self):
+    def __init__(self, *, state_path=None, seed=False):
         self.lock = RLock()
         self.snapshots = [Snapshot()]
         self.head = {"revision": 0, "committedAtUtc": utc_now()}
         self.proposals = {}
         self.events = []
+        self.storage = None
+        if state_path is not None:
+            self.storage = SQLiteState(state_path, self, seed)
+        elif seed:
+            self.seed()
 
     def snapshot(self, revision=None):
         if revision is None:
@@ -109,6 +127,7 @@ class MockStore:
             "source": "fixture",
         })
 
+    @_mutation
     def _write(self, operation, payload, *args):
         tx = self._transaction(payload)
         comment = field_value(payload, "comment", str)
@@ -279,6 +298,7 @@ class MockStore:
             raise bad_request(f"Unknown memory kind: {kind}")
         return kind
 
+    @_mutation
     def put_memory(self, payload):
         scope = self._scope(payload)
         kind = self._memory_kind(payload, required=True)
@@ -343,6 +363,7 @@ class MockStore:
         )
         return sorted(matching, key=lambda item: item["revision"], reverse=True)[:limit]
 
+    @_mutation
     def create_proposal(self, payload):
         author = field_value(payload, "agentId", str, required=True)
         reason = field_value(payload, "reason", str, required=True)
@@ -368,6 +389,7 @@ class MockStore:
         self._emit(self.head["revision"], utc_now(), "ProposalCreated", proposal_id, {"baseRevision": base})
         return proposal
 
+    @_mutation
     def decide_proposal(self, proposal_id, payload):
         proposal = self.proposals.get(proposal_id)
         if proposal is None:

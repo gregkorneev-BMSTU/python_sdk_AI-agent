@@ -112,6 +112,11 @@ class _SdkMemory:
         self._history_writes = 0
         self.http_calls = client.calls
 
+    @property
+    def client(self) -> MetagraphClient:
+        """Share the instrumented SDK client across read-only retrieval arms."""
+        return self._client
+
     def prepare(self, facts: Sequence[Mapping[str, str]]) -> int:
         for fact in facts:
             kind = MemoryKind(fact["kind"].capitalize())

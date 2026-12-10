@@ -3,6 +3,7 @@
 from .client import (
     APIError,
     ConflictError,
+    CredentialProvider,
     MetagraphClient,
     MetagraphError,
     NotFoundError,
@@ -23,6 +24,7 @@ __all__ = [
     "APIError",
     "AxisValuePair",
     "ConflictError",
+    "CredentialProvider",
     "DataType",
     "MemoryItem",
     "MemoryKind",

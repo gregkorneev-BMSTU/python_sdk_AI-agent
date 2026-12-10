@@ -2,6 +2,8 @@
 
 SDK работает с Metagraph Central Storage API 1.0.0 по HTTP. В репозитории есть локальный Mock-сервер и демонстрация Planner → Executor → Reviewer в браузере и CLI. Для SDK, мока и детерминированного демо достаточно стандартной библиотеки Python 3.9 или новее.
 
+**SDK-05** добавляет [поиск и отбор контекста](docs/decisions/0005-retrieval-context.md), [проверку правил](docs/decisions/0006-consolidation.md), [DAG и восстановление](docs/decisions/0007-runtime.md) и [SQLite Mock](docs/decisions/0008-persistent-mock-and-credentials.md). [Результаты 360 генераций](docs/research/advanced-memory/RESULTS.md) · [Итоговый отчёт](docs/reports/SDK-05.md)
+
 ## Веб-демо
 
 ```bash
@@ -21,9 +23,38 @@ ollama list
 .venv/bin/python -m metagraph_sdk.demo
 ```
 
-В «Памяти» доступны Working, Episodic и Semantic, поиск по тексту, полная координата с фильтром агента и чтение предыдущей версии. «Инспектор API» показывает статусы и длительности запросов SDK к Mock API, а также безопасные сводки запроса и ответа. В «Исследовании» доступны измерения SDK-03B и восемь графиков. Запуски и память сохраняются в процессе до остановки демо. При занятом порте укажите `--port 8766`. Для отдельного порта локальной Ollama есть `--ollama-port`.
+В «Памяти» доступны Working, Episodic и Semantic, поиск по тексту, полная координата с фильтром агента и чтение предыдущей версии. «Инспектор API» показывает статусы и длительности запросов SDK к Mock API, а также безопасные сводки запроса и ответа. В «Исследовании» отдельно доступны SDK-03B и RESEARCH-02. Список запусков живёт в процессе. Для сохранения памяти добавьте `--state-path "$HOME/sdk05-demo.sqlite"`. При занятом порте укажите `--port 8766`. Для отдельного порта локальной Ollama есть `--ollama-port`.
 
 [Сценарий защиты](docs/DEFENSE.md) · [Диаграммы](docs/diagrams/README.md) · [Скриншоты и проверка](docs/reports/DEMO-01.md)
+
+### Проверка восстановления и памяти
+
+1. В «Консолидации» добавьте два одинаковых учебных наблюдения. Проверьте источники, укажите основание и подтвердите правило.
+2. Выберите параллельный DAG и остановку Analyst на проверке. После ошибки возобновите запуск. Сравните ID и ревизии Planner и Executor до и после.
+3. Откройте «Контекст», затем в «Памяти» выберите Semantic и Planner. Для векторизации доступен тестовый хеш слов или установленная `qwen3-embedding:0.6b`. Только второй вариант использует обученную модель.
+4. Для прежней цепочки выберите «Три роли · DEMO-01». CLI по-прежнему запускает три роли.
+
+### Настройка из Python
+
+Запустите локальный Mock на порту 5080. Пример работает без Ollama.
+
+```python
+from metagraph_sdk import MetagraphClient
+from metagraph_sdk.agents import MockChatModel, WorkflowEngine, demo_roles
+from metagraph_sdk.agents.context import ContextBuilder, ContextBudget
+from metagraph_sdk.agents.retrieval import RetrievalPolicy
+
+builder = ContextBuilder(RetrievalPolicy(strategy="lexical", candidate_limit=80, top_k=5),
+                         ContextBudget(memory=1024, output=256))
+engine = WorkflowEngine(MetagraphClient(), MockChatModel(), roles=demo_roles(),
+                        context_builder=builder, max_workers=2, max_generations=1)
+scope = dict(user_id="demo", session_id="s", task_id="report")
+result = engine.run("Составь план отчёта", **scope)
+print(result.by_role["planner"].diagnostics)
+print(engine.checkpoint(result.run_id, **scope)["status"])
+```
+
+Для гибридного поиска укажите `strategy="hybrid"` и передайте в ContextBuilder параметр `provider=OllamaEmbeddingProvider()` из `metagraph_sdk.agents.embeddings`. Для продолжения после WorkflowError вызовите `engine.resume(error.run_id, **scope)` с исходной конфигурацией. При RecoveryConflict проверьте состояние вручную. Для внешних эффектов указывайте `replay_safe=False`. [Пример независимых узлов](docs/reports/RUNTIME-01-03.md)
 
 ## Быстрый запуск CLI
 
@@ -110,7 +141,8 @@ print(items[0].content)
 
 ## Поведение мока
 
-- Состояние хранится в процессе и сбрасывается при перезапуске. `--seed` снова загружает демоданные.
+- По умолчанию состояние сбрасывается при перезапуске. Команда `python3 -m metagraph_sdk.mock --state-path "$HOME/sdk05.sqlite" --seed` сохраняет снимки в SQLite. При повторном открытии начальные данные не добавляются. Используйте один сервер на файл.
+- Mock работает без ACL. Используйте синтетические данные и loopback. Не публикуйте базу и журналы. Передача заголовков через credential_provider требует доверенного сервера, который сам проверяет права доступа.
 - Поиск ограничен `agent_id` и переданными координатами пользователя, сессии и задачи. Пропущенные координаты расширяют поиск внутри памяти агента. Текст ищется по подстроке без учёта регистра, теги применяются совместно.
 - Запись с `key` обновляет элемент в том же пространстве имён и типе памяти. Предыдущая версия доступна по её ревизии. Запись без ключа добавляет новый элемент.
 - Мок копирует состояние при каждой записи и сканирует данные при поиске. Это позволяет проверять запросы и историю на небольших фикстурах.

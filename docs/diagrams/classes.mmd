@@ -1,93 +1,92 @@
 ---
-title: Классы SDK и демонстрации
+title: Объекты исполнения, памяти и поиска
 ---
 classDiagram
     direction TB
-
-    class DemoApplication {
-        +start_run(document)
-        +get_memory(query)
-        +put_semantic(document)
-    }
-    class TracingMetagraphClient {
-        +traces(run_id)
-    }
     class AgentWorkflow {
-        +run(prompt, user_id, session_id, task_id) WorkflowResult
+        +run() WorkflowResult
+    }
+    class WorkflowEngine {
+        +run() EngineResult
+        +checkpoint() dict
+        +resume() EngineResult
+    }
+    class RoleRunner {
+        -_context() Inputs
+        -_execute() ChatResult
+    }
+    class Checkpoint {
+        +save()
+        +read()
+        +restore()
     }
     class AgentRole {
         +agent_id
-        +output_kind
-        +output_tag
         +inputs
         +recall_kind
-        +compute
+        +output_kind
+        +validator
+        +replay_safe
     }
-    class StepResult {
-        +record
-        +recalled
-        +predecessors
-        +metadata
+    class OutputValidator {
+        <<protocol>>
+        +validate(text)
     }
-    class WorkflowResult {
-        +run_id
-        +steps
+    class ContextBuilder {
+        +build() BuiltContext
+        +select() BuiltContext
+        +check_computed()
     }
-    class RunScope {
-        +for_agent(agent_id) MemoryScope
+    class EmbeddingProvider {
+        <<protocol>>
+        +identity
+        +embed(texts)
     }
     class RunMemory {
-        +run_tag
-        +recall(agent_id, kind)
-        +write(agent_id, kind, content)
-        +handoff(agent_id, saved, tag)
+        +run_id
+        +recall()
+        +write()
+        +handoff()
     }
-    class MemoryScope {
-        +agent_id
-        +user_id
-        +session_id
-        +task_id
-    }
-    class MemoryItem {
-        +id
-        +key_id
-        +scope
-        +memory_kind
-        +revision
-        +source
-        +author
+    class MemoryConsolidator {
+        +observe()
+        +analyze()
+        +confirm()
     }
     class MemoryClient {
         <<protocol>>
         +put_memory()
         +search_memory()
     }
-    class MetagraphClient {
-        +get_health()
-        +get_head_revision()
-        +put_memory()
-        +search_memory()
+    class StepResult {
+        +record
+        +recalled
+        +predecessors
+        +attempts
+        +diagnostics
     }
-    class ChatModel {
-        <<protocol>>
-        +complete(messages) str
+    class MemoryItem {
+        +id
+        +scope
+        +memory_kind
+        +revision
+        +tags
     }
-    class OllamaModel
-    class MockChatModel
-
-    DemoApplication ..> AgentWorkflow : запускает
-    DemoApplication --> TracingMetagraphClient : вызывает
-    TracingMetagraphClient --|> MetagraphClient
-    AgentWorkflow o-- AgentRole : роли
-    AgentWorkflow ..> WorkflowResult : возвращает
-    AgentWorkflow ..> RunMemory : создаёт на запуск
-    ChatModel <.. AgentWorkflow : вызывает
-    WorkflowResult o-- StepResult : этапы
-    StepResult --> MemoryItem : запись и контекст
-    RunMemory --> RunScope : координата запуска
-    RunMemory --> MemoryClient : работает через
-    RunScope ..> MemoryScope : формирует
-    MemoryItem --> MemoryScope : координата записи
+    AgentWorkflow --|> RoleRunner
+    WorkflowEngine --|> RoleRunner
+    WorkflowEngine ..> Checkpoint
+    WorkflowEngine ..> EngineResult
+    EngineResult o-- StepResult
+    StepResult --> MemoryItem
+    RoleRunner o-- AgentRole
+    AgentRole --> OutputValidator
+    RoleRunner --> ContextBuilder
+    ContextBuilder --> RetrievalPolicy
+    ContextBuilder --> ContextBudget
+    ContextBuilder --> EmbeddingProvider
+    ContextBuilder ..> RunMemory
+    RoleRunner ..> RunMemory
+    Checkpoint --> RunMemory
+    MemoryConsolidator --> RunMemory
+    RunMemory --> MemoryClient
     MetagraphClient ..|> MemoryClient
-    OllamaModel ..|> ChatModel
-    MockChatModel ..|> ChatModel

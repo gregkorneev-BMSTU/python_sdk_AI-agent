@@ -2,12 +2,13 @@
 
 import json
 import math
+import re
 from collections.abc import Mapping, Sequence
 from http.client import HTTPException
-from typing import Any, NoReturn, Optional, Union
+from typing import Any, NoReturn, Optional, Protocol, Union
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener, urlopen
 
 from . import _response
 from .models import (
@@ -125,13 +126,61 @@ def _memory_item(value: JsonObject, path: str) -> MemoryItem:
         raise ProtocolError(f"POST {path} returned an invalid memory item: {error}") from error
 
 
+class CredentialProvider(Protocol):
+    """Supply fresh authentication headers for a request to the configured endpoint."""
+
+    def __call__(self, method: str, url: str, /) -> Mapping[str, str]: ...
+
+
+class _RejectRedirects(HTTPRedirectHandler):
+    def http_error_302(self, req, fp, code, msg, headers):
+        # Reject the response before urllib even parses an untrusted Location.
+        raise HTTPError(req.full_url, code, "Redirect refused", headers, fp)
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
+
+
+_RESERVED = {
+    "accept", "connection", "content-length", "content-type", "expect", "host",
+    "keep-alive", "te", "trailer", "transfer-encoding", "upgrade", "via", "forwarded",
+}
+
+
+def _credential_headers(provider: CredentialProvider, method: str, url: str) -> dict[str, str]:
+    headers: dict[str, str] = {}
+    try:
+        for name, value in provider(method, url).items():
+            if not re.fullmatch(r"[a-zA-Z0-9-]+", name):
+                raise ValueError
+            key = name.lower()
+            if key in headers or key in _RESERVED or key.startswith(("proxy-", "x-forwarded-")):
+                raise ValueError
+            if not re.fullmatch(r"[ -~]+", value) or value.strip() != value:
+                raise ValueError
+            headers[key] = value
+    except Exception:
+        # The provider's exception or an invalid header may contain a secret.
+        raise TransportError("Unable to prepare credential headers") from None
+    return headers
+
+
 class MetagraphClient:
     """Client for the storage API. Mutations are sent once, with no automatic retries."""
 
-    def __init__(self, base_url: str = "http://localhost:5080", *, timeout: float = 10.0) -> None:
+    def __init__(
+        self, base_url: str = "http://localhost:5080", *, timeout: float = 10.0,
+        credential_provider: Optional[CredentialProvider] = None,
+    ) -> None:
         url = urlsplit(base_url)
-        if url.scheme not in ("http", "https") or not url.netloc or url.query or url.fragment:
-            raise ValueError("base_url must be an HTTP(S) URL without a query or fragment")
+        if (url.scheme not in ("http", "https") or not url.hostname or url.query or url.fragment
+                or url.username is not None or any(c.isspace() or ord(c) < 32 for c in base_url)):
+            raise ValueError("base_url must be an HTTP(S) URL without userinfo, whitespace, query or fragment")
+        if credential_provider is not None and url.scheme != "https" and url.hostname not in (
+            "127.0.0.1", "localhost", "::1",
+        ):
+            raise ValueError("Credentials require HTTPS outside loopback")
+        self._credential_provider = credential_provider
+        self._credential_endpoint = base_url.rstrip("/") if credential_provider is not None else None
         if timeout <= 0:
             raise ValueError("timeout must be positive")
         self.base_url = base_url.rstrip("/")
@@ -160,14 +209,25 @@ class MetagraphClient:
         if body is not None:
             headers["Content-Type"] = "application/json"
             data = json.dumps(body, ensure_ascii=False, allow_nan=False).encode("utf-8")
+        provider = self._credential_provider
+        if provider is not None:
+            if self.base_url != self._credential_endpoint:
+                raise TransportError("Credential endpoint changed. Create a new client")
+            headers.update(_credential_headers(provider, method, url))
         request = Request(url, data=data, headers=headers, method=method)
 
         try:
-            with urlopen(request, timeout=self.timeout) as response:
+            # Authenticated requests never use ambient proxies or follow a Location.
+            send = urlopen if provider is None else build_opener(ProxyHandler({}), _RejectRedirects()).open
+            with send(request, timeout=self.timeout) as response:
                 status_code = response.status
                 raw = response.read()
         except HTTPError as error:
+            exception_type = {404: NotFoundError, 409: ConflictError}.get(error.code, APIError)
             with error:
+                if provider is not None:
+                    # An untrusted server can echo credentials in its reason or body.
+                    raise exception_type(error.code, method, path, None) from None
                 try:
                     raw = error.read()
                 except (OSError, HTTPException):
@@ -176,9 +236,10 @@ class MetagraphClient:
                 detail = _decode_json(raw)
             except (ValueError, RecursionError):
                 detail = raw.decode("utf-8", errors="replace")
-            exception_type = {404: NotFoundError, 409: ConflictError}.get(error.code, APIError)
             raise exception_type(error.code, method, path, detail) from error
         except (URLError, OSError, HTTPException) as error:
+            if provider is not None:
+                raise TransportError(f"{method} {path} failed") from None
             raise TransportError(f"{method} {path} failed: {error}") from error
 
         if status_code != status:
@@ -186,10 +247,14 @@ class MetagraphClient:
         try:
             result = _decode_json(raw)
         except (ValueError, RecursionError) as error:
+            if provider is not None:
+                raise ProtocolError(f"{method} {path} returned invalid JSON") from None
             raise ProtocolError(f"{method} {path} returned invalid JSON") from error
         try:
             response_schema(result, "response")
         except ValueError as error:
+            if provider is not None:
+                raise ProtocolError(f"{method} {path} returned an invalid response") from None
             raise ProtocolError(f"{method} {path} returned an invalid response: {error}") from error
         return result
 

@@ -47,6 +47,14 @@ class ModelError(RuntimeError):
     """A model provider did not return a usable assistant message."""
 
 
+class EmptyOutputError(ModelError):
+    """A completed generation with no text may be retried by a role validator."""
+
+    def __init__(self, message: str, metadata: Optional[GenerationMetadata] = None):
+        super().__init__(message)
+        self.metadata = metadata
+
+
 def complete_with_metadata(model: ChatModel, messages: Sequence[ChatMessage]) -> ChatResult:
     """Use a provider's metadata when available and support text-only models."""
     generate = getattr(model, "complete_with_metadata", None)
@@ -60,7 +68,7 @@ def complete_with_metadata(model: ChatModel, messages: Sequence[ChatMessage]) ->
         raise ModelError("Модель вернула некорректные метаданные")
     content = result.content.strip()
     if not content:
-        raise ModelError("Модель вернула пустой ответ")
+        raise EmptyOutputError("Модель вернула пустой ответ", result.metadata)
     return ChatResult(content, result.metadata)
 
 
@@ -157,8 +165,10 @@ class OllamaModel:
             raise ModelError("Ollama вернула незавершённый ответ")
         message = body.get("message")
         content = message.get("content") if isinstance(message, dict) else None
-        if not isinstance(content, str) or not content.strip():
-            raise ModelError(f"Модель {self.model} вернула пустой ответ")
+        if not isinstance(content, str):
+            raise ModelError("Ollama вернула некорректный формат сообщения")
+        if not content.strip():
+            raise EmptyOutputError(f"Модель {self.model} вернула пустой ответ", self._metadata(body))
         return ChatResult(content.strip(), self._metadata(body))
 
     def _metadata(self, body: dict[str, object]) -> GenerationMetadata:

@@ -26,6 +26,8 @@ _STATIC = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
+    "/research/advanced.json": ("research/advanced.json", _JSON),
+    **{f"/research/advanced-{n:02}.png": (f"research/advanced-{n:02}.png", "image/png") for n in range(1, 11)},
     "/research/results.json": ("research/results.json", _JSON),
     **{f"/research/{name}.png": (f"research/{name}.png", "image/png") for name in (
         "01-recall", "02-precision", "03-contamination", "04-completion",
@@ -116,6 +118,12 @@ class DemoRequestHandler(BaseHTTPRequestHandler):
         app = self.server.application
         if path == "/api/runs":
             self._json(202, app.start_run(self._body()))
+        elif path == "/api/resume":
+            self._json(202, app.resume(self._body()))
+        elif path == "/api/context":
+            self._json(200, app.inspect_context(self._body()))
+        elif path == "/api/consolidation":
+            self._json(200, app.consolidate(self._body()))
         elif path == "/api/semantic":
             self._json(200, app.put_semantic(self._body()))
         else:
@@ -149,7 +157,7 @@ class DemoRequestHandler(BaseHTTPRequestHandler):
                 resource = resource.joinpath(segment)
             data = resource.read_bytes()
         except FileNotFoundError as error:
-            if file == "research/results.json":
+            if file in ("research/results.json", "research/advanced.json"):
                 self._json(200, {"status": "unavailable"})
                 return
             raise DemoHTTPError(404, "Материал отсутствует в установленном пакете.") from error
@@ -179,8 +187,8 @@ class DemoRequestHandler(BaseHTTPRequestHandler):
 class DemoHTTPServer(ThreadingHTTPServer):
     """Host the browser UI with an embedded, separately bound HTTP mock."""
 
-    def __init__(self, port: int, ollama_port: Optional[int], model_timeout: float):
-        self._mock = make_server(host=HOST, port=0, seed=False)
+    def __init__(self, port: int, ollama_port: Optional[int], model_timeout: float, state_path=None):
+        self._mock = make_server(host=HOST, port=0, seed=False, state_path=state_path)
         self.application = DemoApplication(
             TracingMetagraphClient(f"http://{HOST}:{self._mock.server_port}"), ollama_port, model_timeout,
         )
@@ -201,7 +209,7 @@ class DemoHTTPServer(ThreadingHTTPServer):
 
 
 def make_demo_server(
-    port: int = PORT, *, ollama_port: Optional[int] = OLLAMA_PORT, model_timeout: float = 90,
+    port: int = PORT, *, ollama_port: Optional[int] = OLLAMA_PORT, model_timeout: float = 90, state_path=None,
 ) -> DemoHTTPServer:
     """Build the loopback server. Use port 0 for an available demo port."""
     if type(port) is not int or not 0 <= port <= 65535:
@@ -210,4 +218,4 @@ def make_demo_server(
         raise ValueError("Порт Ollama должен быть целым числом от 1 до 65535.")
     if not math.isfinite(model_timeout) or model_timeout <= 0:
         raise ValueError("Тайм-аут модели должен быть конечным положительным числом.")
-    return DemoHTTPServer(port, ollama_port, model_timeout)
+    return DemoHTTPServer(port, ollama_port, model_timeout, state_path)

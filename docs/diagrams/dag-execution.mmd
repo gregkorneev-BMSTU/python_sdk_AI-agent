@@ -1,0 +1,29 @@
+---
+title: Планирование и фиксация результатов DAG
+---
+flowchart TB
+    Config["AgentRole.inputs"] --> Sort["order_roles · TopologicalSorter"]
+    Sort -->|допустимый граф| Start["WorkflowEngine.run<br/>Checkpoint.new и save"]
+    Sort -->|цикл или неизвестная роль| Invalid["Отказ до исполнения"]
+    Start --> Schedule{"Есть готовые роли<br/>и свободные потоки?"}
+    Schedule -->|да| Submit["running · сохранить checkpoint<br/>ThreadPoolExecutor.submit"]
+    Submit -->|заполнить свободные потоки| Schedule
+    Submit --> Job["Контекст и точные входы<br/>Вычисление или вызов модели"]
+    Job --> Validation["Валидация и до<br/>max_retries повторов"]
+    Schedule -->|нет| Active{"Есть активные задачи?"}
+    Active -->|да| Wait["Ожидание FIRST_COMPLETED"]
+    Validation --> Wait
+    Wait -->|успех| Intent["writing · сохранить хеш и ссылки"]
+    Intent --> Write["RunMemory.write · ключ output"]
+    Write -->|подтверждено| Done["completed · ID и ревизия"]
+    Write -->|нет подтверждения| Unknown["writing · требуется сверка"]
+    Wait -->|ошибка шага| Failed["failed · сохранить причину"]
+    Done --> Save["Сохранить checkpoint"]
+    Unknown --> Save
+    Failed --> Save
+    Save --> Schedule
+    Active -->|нет| End["succeeded либо failed<br/>Зависимые невыполненные роли blocked"]
+    classDef success fill:#e9f4f3,stroke:#5c8a86,color:#173b39
+    classDef warning fill:#fff8e9,stroke:#ac7d3e,color:#593b1b
+    class Done,Save success
+    class Unknown,Failed,Invalid warning

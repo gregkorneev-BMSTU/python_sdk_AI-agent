@@ -31,6 +31,7 @@ class MemoryClient(Protocol):
         tags: Sequence[str],
         limit: int,
         revision: Optional[int],
+        query_text: Optional[str] = None,
     ) -> list[MemoryItem]:
         ...
 
@@ -103,6 +104,7 @@ class RunMemory:
         tags: Sequence[str] = (),
         limit: int = 3,
         revision: Optional[int] = None,
+        query_text: Optional[str] = None,
     ) -> list[MemoryItem]:
         scope = self.scope.for_agent(agent_id)
         kind = MemoryKind(kind)
@@ -118,8 +120,11 @@ class RunMemory:
             raise ValueError("Memory limit must be a nonnegative integer")
         if revision is not None and not _is_uint64(revision):
             raise ValueError("Memory revision must be an unsigned 64-bit integer")
+        if query_text is not None and not isinstance(query_text, str):
+            raise ValueError("Memory query must be a string")
         items = self.client.search_memory(
             scope, memory_kind=kind, tags=requested_tags, limit=limit, revision=revision,
+            **({"query_text": query_text} if query_text is not None else {}),
         )
         if len(items) > limit:
             raise MemoryAccessError("Storage returned more memory entries than requested")

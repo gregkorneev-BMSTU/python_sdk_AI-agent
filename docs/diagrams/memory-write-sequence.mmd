@@ -8,6 +8,7 @@ sequenceDiagram
     participant H as MockRequestHandler
     participant S as MockStore
     participant P as Snapshot
+    participant DB as SQLiteState
 
     M->>C: put_memory(scope, kind, content, tags, source, author)
     C->>C: MemoryScope.to_dict() и JSON-тело
@@ -22,6 +23,17 @@ sequenceDiagram
     S->>P: intern(pairs, [item_id])
     P-->>S: KeyRecord координаты
     S->>S: _commit(tx) сохраняет ревизию
+    opt Выбран файл SQLite
+        S->>DB: mutation · сохранить снимок, метаданные и контрольные суммы
+        alt Транзакция принята
+            DB-->>S: Новое поколение
+        else Ошибка фиксации
+            DB-->>S: Откат изменений в памяти и ошибка
+            break Запись не подтверждена
+                S-->>H: Ошибка хранилища
+            end
+        end
+    end
     S-->>H: MemoryItemDto
     H-->>C: HTTP 200 и JSON
     C->>C: Проверка статуса и схемы, MemoryItem.from_dict()

@@ -20,6 +20,8 @@
       <a href="#dashboard" data-page="dashboard"><span class="nav-icon icon-dashboard" aria-hidden="true"></span>Обзор</a>
       <a href="#workflow" data-page="workflow"><span class="nav-icon icon-workflow" aria-hidden="true"></span>Сценарии агентов</a>
       <a href="#memory" data-page="memory"><span class="nav-icon icon-memory" aria-hidden="true"></span>Память</a>
+      <a href="#context" data-page="context"><span class="nav-icon icon-context" aria-hidden="true"></span>Контекст</a>
+      <a href="#consolidation" data-page="consolidation"><span class="nav-icon icon-merge" aria-hidden="true"></span>Консолидация</a>
       <a href="#inspector" data-page="inspector"><span class="nav-icon icon-inspector" aria-hidden="true"></span>Инспектор API</a>
       <a href="#research" data-page="research"><span class="nav-icon icon-research" aria-hidden="true"></span>Исследование</a>
     </nav>
@@ -45,6 +47,9 @@
           <article class="card service-card"><h2>Ollama</h2><p class="service-value" id="dashboard-ollama">Проверяется</p><p class="muted" id="dashboard-models"></p></article>
           <article class="card service-card"><h2>Модель запуска</h2><p class="service-value" id="dashboard-model">Запусков пока нет</p><p class="muted" id="dashboard-run-id"></p></article>
         </div>
+        <article class="card dashboard-pipeline service-card">
+          <h2>SDK и векторизация</h2><p class="muted" id="dashboard-engine"></p><p class="muted" id="dashboard-embedding"></p>
+        </article>
         <article class="card dashboard-pipeline">
           <div class="card-heading"><h2>Состояние агентов</h2><a href="#workflow" class="text-link">К сценарию <span aria-hidden="true">→</span></a></div>
           <div id="dashboard-stages" class="pipeline"></div>
@@ -71,6 +76,14 @@
                 <label for="model">Модель Ollama<select name="model" id="model" disabled><option value="">Не используется</option></select></label>
               </div>
               <p class="field-note" id="mode-note">Фиксированные ответы для проверки сценария. Вызовов LLM нет.</p>
+              <label>Исполнение<select id="schedule">
+                <option value="sequential">DAG · последовательно</option><option value="parallel">DAG · параллельно</option>
+                <option value="legacy">Три роли · DEMO-01</option>
+              </select></label>
+              <div class="filter-grid run-options"><label>Поиск в памяти<select id="run-strategy"><option value="lexical">Лексический</option><option value="semantic">Семантический</option><option value="hybrid">Гибридный</option><option value="recent">По свежести</option><option value="exact">Точная подстрока</option></select></label>
+                <label>Бюджет памяти, байт<input id="run-budget" type="number" min="0" max="16384" value="4096" required></label>
+                <label id="run-provider-field" hidden>Векторизация<select id="run-provider"><option value="offline">Тестовая · хеш слов</option><option value="ollama">qwen3-embedding:0.6b</option></select></label></div>
+              <label class="inline-choice" id="validation-choice"><input type="checkbox" id="validation-demo">Остановить Analyst на проверке для демонстрации восстановления</label>
               <details class="scope-settings">
                 <summary>Координата памяти <span id="scope-preview"></span></summary>
                 <div class="scope-fields">
@@ -85,7 +98,14 @@
           </article>
           <article class="card flow-card">
             <div class="card-heading"><h2>Ход выполнения</h2><span class="pill" id="run-status" role="status">Ожидание запуска</span></div>
+            <div class="dag-graph" id="dag-graph" aria-label="Зависимости ролей">
+              <div class="dag-branch"><strong data-role="planner">Planner</strong><span>↗<br>↘</span>
+                <div><strong data-role="executor">Executor</strong><strong data-role="analyst">Analyst</strong></div>
+                <span>↘<br>↗</span><strong data-role="reviewer">Reviewer</strong></div>
+              <p class="muted">Planner также передаёт исходный план напрямую Reviewer.</p>
+            </div>
             <div id="workflow-stages" class="pipeline"></div>
+            <div id="checkpoint" class="run-reference" hidden></div>
             <div id="run-reference" class="run-reference" hidden></div>
           </article>
         </div>
@@ -111,10 +131,14 @@
                 <label for="memory-session">Сессия<input id="memory-session" name="session_id" maxlength="96" required></label>
                 <label for="memory-task">Задача<input id="memory-task" name="task_id" maxlength="96" required></label>
                 <label for="memory-agent">Агент<select id="memory-agent" name="agent_id">
-                  <option value="">Все в координате</option><option value="planner">Planner</option><option value="executor">Executor</option><option value="reviewer">Reviewer</option><option value="workflow">Workflow</option>
+                  <option value="">Все в координате</option><option value="planner">Planner</option><option value="executor">Executor</option><option value="reviewer">Reviewer</option><option value="analyst">Analyst</option><option value="workflow">Workflow</option>
                 </select></label>
                 <label for="memory-query">Поиск по тексту<input id="memory-query" name="q" maxlength="200" placeholder="Фрагмент записи"></label>
                 <label for="memory-revision">Ревизия<input id="memory-revision" name="revision" inputmode="numeric" pattern="[0-9]+" placeholder="Последняя доступная"></label>
+                <label>Поиск в памяти<select id="memory-strategy"><option value="browse">Просмотр и подстрока</option><option value="lexical">Лексический</option><option value="semantic">Семантический</option><option value="hybrid">Гибридный</option><option value="recent">По свежести</option><option value="exact">Точная подстрока</option></select></label>
+                <label>Бюджет памяти, байт<input id="memory-budget" type="number" min="0" max="16384" value="4096" required></label>
+                <label id="memory-provider-field" hidden>Векторизация<select id="memory-provider"><option value="offline">Тестовая · хеш слов</option><option value="ollama">qwen3-embedding:0.6b</option></select></label>
+                <label id="working-field" hidden>Запуск Working<select id="working-run"></select></label>
               </div>
               <button class="button primary" type="submit">Найти записи</button>
               <p class="form-status" id="memory-feedback" role="status" hidden></p>
@@ -134,6 +158,52 @@
         </div>
       </section>
 
+      <section id="context" class="page" hidden>
+        <header class="page-heading"><h1>Контекст</h1><p>Какие записи попали в запрос, сколько места они заняли и почему другие записи исключены.</p></header>
+        <article class="card dashboard-pipeline">
+          <div class="card-heading"><h2>Отбор в сценарии</h2><a class="text-link" href="#workflow">К запуску →</a></div>
+          <div id="context-run" class="empty-content">Запустите сценарий с памятью.</div>
+        </article>
+        <article class="card">
+          <div class="card-heading"><h2>Последний поиск</h2><a class="text-link" href="#memory">К памяти →</a></div>
+          <div id="context-search" class="empty-content">Выберите стратегию ранжирования в разделе «Память».</div>
+        </article>
+      </section>
+      <section id="consolidation" class="page" hidden>
+        <header class="page-heading"><h1>Консолидация</h1><p>Два согласованных эпизода дают кандидата в Semantic. Запись требует решения оператора.</p></header>
+        <div class="memory-grid">
+          <article class="card">
+            <div class="card-heading"><h2>Наблюдения Planner</h2></div>
+            <form id="evidence-form" class="section-form">
+              <div class="filter-grid">
+                <label>Пользователь<input id="evidence-user" maxlength="96" required></label>
+                <label>Сессия<input id="evidence-session" maxlength="96" required></label>
+                <label>Задача<input id="evidence-task" maxlength="96" required></label>
+                <label>Группа эпизодов<input id="batch" value="отчёт-1" maxlength="64" required></label>
+                <label>Свойство<input id="subject" value="Формат отчёта" maxlength="512" required></label>
+                <label>Значение<input id="observation" value="Таблица и выводы" maxlength="512" required></label>
+              </div>
+              <div class="form-actions"><button class="button primary" type="submit">Добавить эпизод</button>
+                <button class="button secondary" type="button" id="review">Проверить группу</button></div>
+              <p class="form-status" role="status" id="review-feedback" hidden></p>
+            </form>
+            <div id="episodes" class="empty-content">Добавьте наблюдение или откройте существующую группу.</div>
+          </article>
+          <article class="card">
+            <div class="card-heading"><h2>Решение оператора</h2></div>
+            <div class="section-form">
+              <label>Обоснование<input id="reason" placeholder="Как проверены источники" maxlength="512"></label>
+              <p class="field-note">При противоречии нельзя опубликовать правило. Для замены используйте новую группу и подтвердите изменение.</p>
+              <div id="candidates"></div>
+            </div>
+          </article>
+        </div>
+        <article class="card">
+          <div class="card-heading"><h2>Подтверждённые знания и история</h2></div>
+          <div id="history" class="empty-content">До десяти версий каждого свойства из выбранной группы.</div>
+        </article>
+      </section>
+
       <section id="inspector" class="page" hidden>
         <header class="page-heading"><h1>Инспектор API</h1><p>Фактические HTTP-операции SDK. Данные запроса и ответа показаны в ограниченном представлении.</p></header>
         <article class="card">
@@ -144,7 +214,11 @@
       </section>
 
       <section id="research" class="page" hidden>
-        <header class="page-heading"><h1>Исследование</h1><p>Сравнение способов восстановления актуального контекста на стенде A/B/C.</p></header>
+        <header class="page-heading"><h1>Исследование</h1><p>Исторические результаты и новое исследование механизмов памяти.</p></header>
+        <div class="card section-form dashboard-pipeline">
+          <label>Серия<select id="series"><option value="original">SDK-03B · A/B/C</option><option value="advanced">RESEARCH-02 · расширенная память</option></select></label>
+        </div>
+        <div id="advanced-results" hidden></div>
         <div id="research-results" aria-live="polite"><div class="card empty-content">Загрузка результатов…</div></div>
       </section>
       <noscript><p class="card empty-content">Для интерактивного демо необходимо включить JavaScript.</p></noscript>

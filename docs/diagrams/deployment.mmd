@@ -1,24 +1,29 @@
 ---
-title: Локальное развёртывание прототипа
+title: Два варианта локального запуска
 ---
 flowchart TB
-    subgraph Host["«устройство» · компьютер демонстратора"]
-        Browser["«процесс»<br/>Браузер"]
-        subgraph Python["«процесс» · python -m metagraph_sdk.demo"]
-            Web["DemoHTTPServer"]
-            Runtime["DemoApplication<br/>AgentWorkflow и MetagraphClient"]
-            Mock["MockHTTPServer<br/>Снимки в памяти процесса"]
-            Adapter["MockChatModel"]:::local
-            Web -->|фоновый поток выполнения| Runtime
-            Runtime -->|HTTP loopback · динамический порт| Mock
-            Runtime -->|детерминированный режим| Adapter
+    subgraph Host["Компьютер демонстратора"]
+        Browser["Браузер"]
+        subgraph WebProcess["python -m metagraph_sdk.demo"]
+            Web["DemoHTTPServer<br/>DemoApplication"]
+            Local["Встроенный MockHTTPServer<br/>динамический порт"]
+            Web -->|SDK · HTTP| Local
         end
-        Ollama["«процесс» · Ollama<br/>Установленная локальная модель"]
-        Browser -->|"HTTP 127.0.0.1:8765 к DemoHTTPServer"| Python
-        Runtime -->|"HTTP 127.0.0.1:11434 в режиме Ollama"| Ollama
+        Local -->|с параметром --state-path| WebFile[("Файл SQLite демо")]
+        Browser -->|"127.0.0.1:8765"| Web
+        subgraph ClientProcess["Отдельный процесс Python"]
+            Client["WorkflowEngine<br/>MetagraphClient"]
+        end
+        subgraph StorageProcess["python -m metagraph_sdk.mock"]
+            Server["MockHTTPServer<br/>MockStore"]
+            RAM["Снимки в памяти"]
+            Server --> RAM
+        end
+        Client -->|"HTTP 127.0.0.1:5080"| Server
+        Server -->|с параметром --state-path| Disk[("Файл SQLite<br/>ревизии и метаданные")]
+        Web -->|при выборе модели| LLM
+        Client -->|при выборе модели| LLM["Ollama · 127.0.0.1:11434<br/>chat или embed"]
     end
-    Mock -.->|будущая замена по OpenAPI| Storage["«вне прототипа»<br/>Метаграфовое хранилище"]
-
-    classDef local fill:#e9f4f3,stroke:#5c8a86,color:#173b39
-    classDef future fill:#fff,stroke:#74859c,stroke-dasharray:5 4,color:#485a72
-    class Storage future
+    Client -.->|будущий URL| Service["Совместимый сервис OpenAPI"]
+    classDef optional fill:#e9f4f3,stroke:#5c8a86,color:#173b39
+    class WebFile,Disk,LLM optional

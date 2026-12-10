@@ -1,31 +1,32 @@
 ---
-title: Восстановление контекста и чтение ревизии
+title: Точная передача и формирование контекста роли
 ---
 sequenceDiagram
-    autonumber
-    participant W as AgentWorkflow
+    participant R as RoleRunner
+    participant B as ContextBuilder
     participant M as RunMemory
     participant C as MetagraphClient
-    participant S as Mock Storage API
-
-    loop Для каждого объявленного предшественника
-        W->>M: handoff(agent_id, saved, tag)
-        M->>M: Собрать полную координату, тип и тег run
-        M->>C: search_memory(scope, memory_kind, tags, limit=1, revision=saved.revision)
-        C->>S: POST /api/v1/memory/search
-        S->>S: Снимок точной ревизии и фильтрация
-        S-->>C: HTTP 200 и JSON-массив
-        C-->>M: Список MemoryItem
-        M->>M: Сверка ID, ревизии, содержимого и тега run
-        M-->>W: Подтверждённый результат предшественника
+    loop Каждый объявленный предшественник
+        R->>M: handoff(agent_id, record, tag)
+        M->>C: search_memory(scope, kind, tags, revision, limit=1)
+        C-->>M: MemoryItem из закреплённого снимка
+        M->>M: Сверка ID, ревизии, run, координаты и содержимого
+        M-->>R: Подтверждённый артефакт
     end
-
-    opt Роль читает справочную или эпизодическую память
-        W->>M: recall(agent_id, kind, tags, revision)
-        Note over W,M: Ревизия — максимум ревизий переданных записей.<br/>Для роли без предшественников читается текущий снимок.
-        M->>C: search_memory(scope, memory_kind, tags, revision)
-        C->>S: POST /api/v1/memory/search
-        S-->>C: HTTP 200 и JSON-массив
-        C-->>M: Список MemoryItem
-        M-->>W: Проверенные записи в координате роли
+    Note over R,M: Граница чтения — старшая ревизия входов.<br/>Без предшественников читается текущая голова.
+    alt Задан ContextBuilder
+        R->>B: build(memory, role, prompt, predecessors)
+        B->>B: Проверить бюджет инструкций, задачи и входов
+        opt Роль читает память
+            B->>M: Через retrieve · recall с политикой
+            M->>C: search_memory с полной координатой
+            C-->>M: Записи в пределах лимита
+            M-->>B: Проверенные кандидаты
+            B->>B: Ранжирование, обязательные ID, дубликаты, бюджет
+        end
+        B-->>R: BuiltContext с источниками и диагностикой
+    else Исходный режим с чтением памяти
+        R->>M: recall · до трёх записей
+        M-->>R: Проверенные записи
     end
+    R->>R: StepContext для вычисления или модели
