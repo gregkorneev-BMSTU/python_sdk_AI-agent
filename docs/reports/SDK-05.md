@@ -7,7 +7,7 @@
 | Исходный main | `378b1d8cb903bf9d90e16a0c69f90fe59bf8313d` |
 | Финальный коммит реализации | `6e231583f183bd2e2e4582ea636264945da6c6e5` |
 | Интеграция реализации в main | [0f4befb949f2eb7fdbaea4539c7f8423eeee93ac](https://github.com/gregkorneev-BMSTU/python_sdk_AI-agent/commit/0f4befb949f2eb7fdbaea4539c7f8423eeee93ac) |
-| Изменения | [PR №7](https://github.com/gregkorneev-BMSTU/python_sdk_AI-agent/pull/7) и [PR отчёта](https://github.com/gregkorneev-BMSTU/python_sdk_AI-agent/pulls?q=is%3Apr+head%3Acodex%2Fsdk-05-report) |
+| Изменения | [PR №7](https://github.com/gregkorneev-BMSTU/python_sdk_AI-agent/pull/7) и [PR №8 · отчёт](https://github.com/gregkorneev-BMSTU/python_sdk_AI-agent/pull/8) |
 | CI реализации | [Проверки PR](https://github.com/gregkorneev-BMSTU/python_sdk_AI-agent/actions/runs/48565320434), [проверки main](https://github.com/gregkorneev-BMSTU/python_sdk_AI-agent/actions/runs/48565746504) |
 
 Подэтапы оформлены отдельными коммитами в общей ветке, чтобы контракт, потребители и тесты проверялись вместе. Для публикации итогового SHA отчёт вынесен отдельно. После merge PR №7 локальный main и origin/main совпали. Оба содержат все 11 исходных коммитов рабочей ветки по git merge-base --is-ancestor. Локальная и удалённая codex/sdk-05 удалены после сверки вершины. Граф коммитов сохранён без squash и rebase. Коннектор GitHub вернул ошибку прав при создании PR. Авторизованный GitHub CLI выполнил публикацию, результаты Actions проверены отдельно.
@@ -68,6 +68,8 @@ macOS 27.2.1, arm64, 24 ГиБ RAM, свободно 169 ГиБ при стар�
 ## Что показали измерения
 
 Ollama 0.40.21. В [пилоте](../research/advanced-memory/pilot.json) проверены digest qwen3.5:4b, qwen3:latest и qwen3-embedding:0.6b. Новые модели не загружались. [Пакетный smoke](MEM-01-02.md) вернул два вектора размерности 1024 и правильные версии срока до и после обновления.
+
+До измерений зафиксирован [протокол](../research/advanced-memory/PROTOCOL.md) в a7ba172. Конкретные тексты заданий находятся в [CASES](../../tools/research/advanced.py), их хеш отдельно до запуска не фиксировался. Данные собирались по мере разработки. После измерений усилены проверки схемы, границ группы наблюдений и восстановления. Публикация маскирует сгенерированный адрес в шести ответах A.
 
 На восьми темах точный ответ получен в 30/48 случаев с гибридным поиском и в 6/48 с C. Разница +50 п.п., интервал от +25 до +75 п.п. Семантический поиск дал те же 30/48. Медиана задержки гибридного поиска 652,36 мс против 2,77 мс с C. Рост истории от 10 до 100 событий не изменил полноту внутри каждого бюджета. Возобновление избежало пяти повторных генераций по трём сценариям. Одна пара Ollama на ширину графа недостаточна для общего вывода об ускорении.
 
