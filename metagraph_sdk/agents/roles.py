@@ -1,9 +1,14 @@
 """Role declarations and the demo's bounded execution step."""
 
 from dataclasses import dataclass
-from typing import Callable, Mapping, Optional
+from typing import TYPE_CHECKING, Callable, Mapping, Optional
 
 from metagraph_sdk import MemoryKind
+
+from .validation import JsonValidator, OutputValidator
+
+if TYPE_CHECKING:
+    from .context import ContextBuilder
 
 
 @dataclass(frozen=True)
@@ -20,7 +25,7 @@ class StepContext:
 class AgentRole:
     """Declare one role and the predecessor outputs it may receive.
 
-    Each item in `inputs` is a pair of the context field name and the earlier
+    Each item in `inputs` is a pair of the context field name and the producer
     role's agent ID. A local computation may optionally be narrated by a model.
     """
 
@@ -32,6 +37,11 @@ class AgentRole:
     recall_kind: Optional[MemoryKind] = None
     recall_tag: Optional[str] = None
     compute: Optional[Callable[[StepContext], dict[str, object]]] = None
+    validator: Optional[OutputValidator] = None
+    max_retries: int = 0
+    version: str = "1"
+    context_builder: Optional["ContextBuilder"] = None
+    replay_safe: bool = True
 
 
 _PLANNER_PROMPT = (
@@ -71,6 +81,25 @@ def _summarize_project(context: StepContext) -> dict[str, object]:
     }
 
 
+def _valid_summary(summary: dict) -> bool:
+    statuses = [task["status"] for task in summary["tasks"]]
+    return (summary["total"] == len(statuses) == sum(summary[k] for k in ("done", "in_progress", "todo"))
+            and all(summary[k] == statuses.count(k) for k in ("done", "in_progress", "todo")))
+
+
+_SUMMARY_VALIDATOR = JsonValidator({
+    "type": "object",
+    "required": ["total", "done", "in_progress", "todo", "tasks", "plan_received"],
+    "properties": {
+        **{key: {"type": "integer", "minimum": 0} for key in ("total", "done", "in_progress", "todo")},
+        "plan_received": {"type": "boolean"},
+        "tasks": {"type": "array", "items": {
+            "type": "object", "required": ["status"], "properties": {"status": {"type": "string"}},
+        }},
+    },
+}, predicate=_valid_summary)
+
+
 def demo_roles(*, include_executor: bool = True) -> tuple[AgentRole, ...]:
     """Build the demo roster, keeping the legacy two-role workflow available."""
     planner = AgentRole(
@@ -88,6 +117,6 @@ def demo_roles(*, include_executor: bool = True) -> tuple[AgentRole, ...]:
         return planner, reviewer
     executor = AgentRole(
         "executor", MemoryKind.WORKING, "workflow-execution", _EXECUTOR_PROMPT,
-        inputs=(("plan", "planner"),), compute=_summarize_project,
+        inputs=(("plan", "planner"),), compute=_summarize_project, validator=_SUMMARY_VALIDATOR,
     )
     return planner, executor, reviewer
